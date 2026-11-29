@@ -3,6 +3,8 @@ import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.
 import 'package:coffee_shop/features/coffee_order/presentation/pages/scanner_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
 
 class HomePages extends StatefulWidget {
@@ -34,7 +36,7 @@ class _HomePagesState extends State<HomePages> {
   String? _username;
   String? _member;
 
- @override
+  @override
   void initState() {
     super.initState();
 
@@ -99,33 +101,48 @@ class _HomePagesState extends State<HomePages> {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F6F0), // Latar belakang krem hangat
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Top Header
-              _buildTopHeader(_username),
-              const SizedBox(height: 20),
-              // 2. Greeting & Unscanned Badge
-              _buildGreetingSection(_token, _username),
-              const SizedBox(height: 16),
-              // 3. Scan QR Banner Card (Primary Action)
-              _buildScanQrBanner(_token),
-              const SizedBox(height: 20),
-              // 4. Chef's Table Perks Promo
-              _buildMemberPromoCard(_token),
-              const SizedBox(height: 20),
-              // 5. Menu List
-              _buildMenuList(),
-              const SizedBox(height: 20),
-              // 6. Waiter Assistance Card
-              _buildWaiterAssistanceCard(),
-            ],
-          ),
+        child: ListenableBuilder(
+          listenable: widget.notifier,
+          builder: (context, _) {
+            return Stack(
+              children: [
+                SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top Header
+                      _buildTopHeader(_username),
+                      const SizedBox(height: 20),
+                      // Greeting & Unscanned Badge
+                      _buildGreetingSection(_token, _username),
+                      const SizedBox(height: 16),
+                      // Scan QR Banner Card (Primary Action)
+                      _buildScanQrBanner(_token),
+                      const SizedBox(height: 20),
+                      // Chef's Table Perks Promo
+                      _buildMemberPromoCard(_token),
+                      const SizedBox(height: 20),
+                      // Menu List
+                      _buildMenuList(),
+                      const SizedBox(height: 20),
+                      // Waiter Assistance Card
+                      _buildWaiterAssistanceCard(),
+                    ],
+                  ),
+                ),
+                FloatingCartBar(
+                  notifier: widget.notifier,
+                  token: widget.token,
+                  userId: widget.userId,
+                  username: widget.username,
+                  member: widget.member,
+                ),
+              ],
+            );
+          },
         ),
       ),
-      // 7. Bottom Navigation Bar dengan Tombol Tengah (Scan QR)
       bottomNavigationBar: _buildBottomNavBar(_selectedNavIndex),
     );
   }
@@ -323,9 +340,9 @@ class _HomePagesState extends State<HomePages> {
           children: [
             Text(
               'Jelajahi Menu',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
-            OutlinedButton(
+            TextButton(
               onPressed: () {
                 // Navigasi ke halaman daftar menu
                 Navigator.push(
@@ -341,7 +358,22 @@ class _HomePagesState extends State<HomePages> {
                   ),
                 );
               },
-              child: const Text('Lihat Menu'),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFB84A0F),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Lihat Menu',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(Icons.arrow_forward, size: 16),
+                ],
+              ),
             ),
           ],
         ),
@@ -352,25 +384,26 @@ class _HomePagesState extends State<HomePages> {
                 'Belum ada menu tersedia.',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               )
-            : SizedBox(
-                height: 180,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: previewMenus.length,
-                  itemBuilder: (context, index) {
-                    final item = previewMenus[index];
-                    return _buildMenuCarouselCard(item);
-                  },
+            : SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: previewMenus
+                      .map((item) => _buildMenuCarouselCard(item))
+                      .toList(),
                 ),
               ),
       ],
     );
   }
 
-  Widget _buildMenuCarouselCard(dynamic item) {
-    // Ganti tipe `dynamic` menjadi `CoffeeItem` sesuai model menu kamu
+  Widget _buildMenuCarouselCard(CoffeeItem item) {
+    final int qty = widget.notifier.cart
+        .where((cartItem) => cartItem.id == item.id)
+        .length;
+
     return Container(
-      width: 145,
+      width: 160,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -378,15 +411,16 @@ class _HomePagesState extends State<HomePages> {
         border: Border.all(color: const Color(0xFFE6DFD3)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 4 / 3,
+            aspectRatio: 1 / 1,
             child: item.imageUrl.isNotEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(14), 
-                      topRight: Radius.circular(14)
+                      topLeft: Radius.circular(14),
+                      topRight: Radius.circular(14),
                     ),
                     child: Image.network(
                       item.imageUrl,
@@ -428,14 +462,33 @@ class _HomePagesState extends State<HomePages> {
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  'Rp ${item.price}',
+                  item.description.toString(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFFB84A0F),
                     fontWeight: FontWeight.w600,
                   ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Rp ${item.price}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFB84A0F),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    QtyControls(item: item, notifier: widget.notifier),
+                  ],
                 ),
               ],
             ),
@@ -448,24 +501,15 @@ class _HomePagesState extends State<HomePages> {
   Widget _buildWaiterAssistanceCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3EFE6),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.room_service, color: Color(0xFF5D4037)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              widget.notifier.activeTable != null
-                  ? 'Setelah pembayaran berhasil, barista menyiapkan pesanan dan waiter/kasir akan mengantarnya ke Meja ${widget.notifier.activeTable!.tableNumber}.'
-                  : 'Pesanan QR akan langsung diantar waiter/kasir ke meja setelah selesai dibuat. Butuh bantuan? Hubungi kasir atau waiter.',
-              style: const TextStyle(fontSize: 12, color: Colors.black87),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(8, 32, 8, 32),
+      child: Expanded(
+        child: Text(
+          widget.notifier.activeTable != null
+              ? 'Setelah pembayaran berhasil, barista menyiapkan pesanan dan waiter/kasir akan mengantarnya ke Meja ${widget.notifier.activeTable!.tableNumber}.'
+              : 'Pesanan QR akan langsung diantar waiter/kasir ke meja setelah selesai dibuat. Butuh bantuan? Hubungi kasir atau waiter.',
+          style: const TextStyle(fontSize: 12, color: Colors.black87),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }

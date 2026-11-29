@@ -1,3 +1,4 @@
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/Menu_Item.dart';
@@ -76,162 +77,115 @@ class _MenuScreenState extends State<MenuScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F6F0),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Atas Menu
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: ListenableBuilder(
+          listenable: widget.notifier,
+          builder: (context, _) {
+            return SizedBox.expand(
+              child: Stack(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back, size: 18),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.brown[50],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.coffee,
-                          color: Color(0xFFB84A0F),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Kohi',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _menuHeader(context),
+                        const SizedBox(height: 20),
+                        _categoryFilterRow(),
+                        const SizedBox(height: 20),
+                        Text(
+                          _selectedCategory == 'Semua Menu'
+                              ? 'Pilihan Menu Favorit'
+                              : 'Kategori $_selectedCategory',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
                           ),
-                          Text(
-                            'Dine-in • Meja 05',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              CartPages(notifier: widget.notifier, token: widget.token, userId: widget.userId, username: widget.username, member: widget.member),
                         ),
-                      );
-                    },
-                    child: AnimatedBuilder(
-                      animation: widget.notifier,
-                      builder: (context, _) {
-                        final int totalCartItems = widget.notifier.cart.length;
-
-                        return Badge(
-                          isLabelVisible: totalCartItems > 0,
-                          label: Text(
-                            '$totalCartItems',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          backgroundColor: const Color(0xFFB84A0F),
-                          offset: const Offset(4, -4),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.grey[200],
-                            ),
-                            child: const Icon(
-                              Icons.shopping_bag_outlined,
-                              size: 20,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        );
-                      },
+                        const SizedBox(height: 12),
+                        _menuContent(),
+                      ],
                     ),
+                  ),
+                  FloatingCartBar(
+                    notifier: widget.notifier,
+                    token: widget.token,
+                    userId: widget.userId,
+                    username: widget.username,
+                    member: widget.member,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-
-              // Filter Kategori
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _categories.map((category) {
-                    final isSelected = category == _selectedCategory;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
-                      child: _buildCategoryChip(category, isSelected),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Judul Menu Sesuai Kategori
-              Text(
-                _selectedCategory == 'Semua Menu'
-                    ? 'Pilihan Menu Favorit'
-                    : 'Kategori $_selectedCategory',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // [6. TAMPILAN LOADING ATAU DAFTAR KARTU MENU]
-              if (widget.notifier.isLoading)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40.0),
-                    child: CircularProgressIndicator(color: Color(0xFFB84A0F)),
-                  ),
-                )
-              else if (_filteredMenuItems.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24.0),
-                  child: Center(
-                    child: Text(
-                      'Belum ada menu di kategori ini.',
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
-                    ),
-                  ),
-                )
-              else
-                ..._filteredMenuItems.map((item) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12.0),
-                    child: MenuItem(notifier: widget.notifier, item: item),
-                  );
-                }).toList(),
-            ],
-          ),
+            );
+          },
         ),
+      ),
+      // Jika halaman ini memakai bottomNavigationBar, letakkan di sini.
+      // `body` otomatis berhenti tepat di atas bottomNavigationBar.
+      // bottomNavigationBar: _buildBottomNavBar(...),
+    );
+  }
+
+  Widget _menuHeader(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[200],
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, size: 18),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.brown[50],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.coffee,
+                color: Color(0xFFB84A0F),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Kohi',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                Text(
+                  'Dine-in • Meja 05',
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _categoryFilterRow() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: _categories.map((category) {
+          final isSelected = category == _selectedCategory;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: _buildCategoryChip(category, isSelected),
+          );
+        }).toList(),
       ),
     );
   }
@@ -265,6 +219,39 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _menuContent() {
+    if (widget.notifier.isLoading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 40.0),
+          child: CircularProgressIndicator(color: Color(0xFFB84A0F)),
+        ),
+      );
+    }
+
+    if (_filteredMenuItems.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.0),
+        child: Center(
+          child: Text(
+            'Belum ada menu di kategori ini.',
+            style: TextStyle(color: Colors.grey, fontSize: 13),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: _filteredMenuItems.map((item) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12.0),
+          child: MenuItem(notifier: widget.notifier, item: item),
+        );
+      }).toList(),
     );
   }
 }

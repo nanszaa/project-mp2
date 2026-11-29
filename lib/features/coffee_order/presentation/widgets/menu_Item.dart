@@ -1,3 +1,4 @@
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
@@ -7,14 +8,14 @@ class MenuItem extends StatelessWidget {
   final CoffeeNotifier notifier;
   final CoffeeItem item;
 
-  const MenuItem({
-    super.key,
-    required this.notifier,
-    required this.item,
-  });
+  const MenuItem({super.key, required this.notifier, required this.item});
 
   @override
   Widget build(BuildContext context) {
+    final int qty = notifier.cart
+        .where((cartItem) => cartItem.id == item.id)
+        .length;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -30,7 +31,6 @@ class MenuItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Gambar menu produk
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: item.imageUrl.isNotEmpty
@@ -58,67 +58,64 @@ class MenuItem extends StatelessWidget {
           // Rincian teks menu
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (item.category.isNotEmpty) ...[
-                  Text(
-                    item.category.toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.black87,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                ],
-                Text(
-                  item.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Colors.black87,
-                  ),
+                    if (item.category.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        item.category.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 2),
+
                 Text(
                   item.description,
-                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  formatRupiah(item.price),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: Colors.black87,
-                  ),
+
+                const SizedBox(height: 4),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      formatRupiah(item.price),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    QtyControls(item: item, notifier: notifier),
+                  ],
                 ),
               ],
-            ),
-          ),
-
-          // Tombol tambah ke keranjang
-          Container(
-            decoration: const BoxDecoration(
-              color: Color(0xFFFDECD0),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.add, size: 18, color: Color(0xFFB84A0F)),
-              onPressed: () {
-                notifier.addToCart(item);
-
-                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('${item.name} ditambahkan ke keranjang.'),
-                    duration: const Duration(milliseconds: 800),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              },
             ),
           ),
         ],
