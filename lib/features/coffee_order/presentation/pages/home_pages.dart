@@ -39,6 +39,7 @@ class _HomePagesState extends State<HomePages> {
       initialMember: widget.member,
     );
     widget.notifier.loadMenu();
+    widget.notifier.loadVouchers();
   }
 
   void _onScanQrPressed() {

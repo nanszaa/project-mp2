@@ -1,5 +1,7 @@
 import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
 import 'package:coffee_shop/features/coffee_order/application/services/order_service.dart';
+import 'package:coffee_shop/features/coffee_order/application/services/voucher_service.dart';
+import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:flutter/material.dart';
 import 'package:coffee_shop/features/coffee_order/application/services/coffee_service.dart';
 import 'package:coffee_shop/features/coffee_order/application/services/table_number_service.dart';
@@ -21,14 +23,50 @@ class CoffeeNotifier extends ChangeNotifier {
 
   // State variable
   List<CoffeeItem> menuList = [];
+  List<Voucher> vouchers = [];
   List<CoffeeItem> cart = [];
+
   TableNumber? activeTable;
   Order? currentOrder;
   Payment? currentPayment;
+  Voucher? selectedVoucher;
 
   // Helper untuk mendapatkan nomor meja aktif di UI
   String get tableNumber => activeTable?.tableNumber ?? '';
   double get totalPrice => cart.fold(0, (sum, item) => sum + item.price);
+
+  bool get isMember {
+    final String? m = member;
+    if (m == null) return false;
+    final normalized = m.trim().toLowerCase();
+    return normalized.isNotEmpty && normalized != 'false';
+  }
+
+  List<Voucher> get availableVouchers {
+    return vouchers.where((v) {
+      if (!v.isActive) return false;
+      if (v.memberOnly && !isMember) return false;
+      return true;
+    }).toList();
+  }
+
+  // Potongan harga dari voucher terpilih (tidak melebihi totalPrice)
+  double get voucherDiscount {
+    if (selectedVoucher == null || !isMember) return 0;
+    final double percent = selectedVoucher!.value.clamp(0, 100);
+    return (totalPrice * percent) / 100;
+  }
+
+  // Total akhir setelah potongan voucher
+  double get finalPrice {
+    final double result = totalPrice - voucherDiscount;
+    return result < 0 ? 0 : result;
+  }
+
+  void selectVoucher(Voucher? voucher) {
+    selectedVoucher = voucher;
+    notifyListeners();
+  }
 
   Future<void> loadSession({
     String? initialToken,
@@ -54,6 +92,38 @@ class CoffeeNotifier extends ChangeNotifier {
     }
   }
 
+  // load menu
+  Future<void> loadMenu() async {
+    isLoading = true;
+    errorMessage = '';
+    notifyListeners();
+
+    try {
+      menuList = await CoffeeService().getCoffee();
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // load voucher
+  Future<void> loadVouchers() async {
+    isLoading = true;
+    errorMessage = '';
+    notifyListeners();
+
+    try {
+      vouchers = await VoucherService().getVouchers();
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   // Kelola Cart
   void addToCart(CoffeeItem item) {
     cart.add(item);
@@ -68,22 +138,6 @@ class CoffeeNotifier extends ChangeNotifier {
   void clearCart() {
     cart.clear();
     notifyListeners();
-  }
-
-  // Ambil Menu
-  Future<void> loadMenu() async {
-    isLoading = true;
-    errorMessage = '';
-    notifyListeners();
-
-    try {
-      menuList = await CoffeeService().getCoffee();
-    } catch (e) {
-      errorMessage = e.toString();
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
   }
 
   // Scan / Ambil Data Meja
@@ -119,9 +173,7 @@ class CoffeeNotifier extends ChangeNotifier {
   }
 
   // Checkout Pesanan
-  Future<bool> checkout({
-    String notes = '',
-  }) async {
+  Future<bool> checkout({String notes = ''}) async {
     final String userId = await UserInfo().getUserID() ?? '';
 
     // Validasi user
@@ -142,12 +194,14 @@ class CoffeeNotifier extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final double payableAmount = finalPrice;
+
       final Order order = Order(
         id: 'ORD-${DateTime.now().millisecondsSinceEpoch}',
         userId: userId,
         tableId: activeTable?.id,
         items: List.from(cart),
-        totalPrice: totalPrice,
+        totalPrice: payableAmount,
         orderStatus: 'Pending',
         notes: notes,
       );
@@ -157,6 +211,7 @@ class CoffeeNotifier extends ChangeNotifier {
       // Bersihkan keranjang saat order sudah tercatat
       cart.clear();
 
+      selectedVoucher = null;
       isLoading = false;
       notifyListeners();
       return true;
@@ -167,5 +222,4 @@ class CoffeeNotifier extends ChangeNotifier {
       return false;
     }
   }
-
 }
