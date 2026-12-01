@@ -14,6 +14,11 @@ class CoffeeNotifier extends ChangeNotifier {
   String? errorMessage;
   bool isSuccess = false;
 
+  String? token;
+  String? userId;
+  String? username;
+  String? member;
+
   // State variable
   List<CoffeeItem> menuList = [];
   List<CoffeeItem> cart = [];
@@ -23,6 +28,31 @@ class CoffeeNotifier extends ChangeNotifier {
 
   // Helper untuk mendapatkan nomor meja aktif di UI
   String get tableNumber => activeTable?.tableNumber ?? '';
+  double get totalPrice => cart.fold(0, (sum, item) => sum + item.price);
+
+  Future<void> loadSession({
+    String? initialToken,
+    String? initialUserId,
+    String? initialUsername,
+    String? initialMember,
+  }) async {
+    // Isi awal jika diteruskan dari route/main
+    if (initialToken != null) token = initialToken;
+    if (initialUserId != null) userId = initialUserId;
+    if (initialUsername != null) username = initialUsername;
+    if (initialMember != null) member = initialMember;
+
+    try {
+      token = await UserInfo().getToken() ?? token;
+      userId = await UserInfo().getUserID() ?? userId;
+      username = await UserInfo().getUsername() ?? username;
+      member = await UserInfo().getMember() ?? member;
+      notifyListeners();
+    } catch (e) {
+      errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
 
   // Kelola Cart
   void addToCart(CoffeeItem item) {
@@ -38,10 +68,6 @@ class CoffeeNotifier extends ChangeNotifier {
   void clearCart() {
     cart.clear();
     notifyListeners();
-  }
-
-  double get totalPrice {
-    return cart.fold(0, (sum, item) => sum + item.price);
   }
 
   // Ambil Menu
@@ -142,37 +168,4 @@ class CoffeeNotifier extends ChangeNotifier {
     }
   }
 
-  // Proses Pembayaran
-  // Future<bool> processPayment(String method) async {
-  //   if (currentOrder == null) {
-  //     errorMessage = 'Tidak ada pesanan aktif untuk dibayar.';
-  //     notifyListeners();
-  //     return false;
-  //   }
-
-  //   isLoading = true;
-  //   errorMessage = null;
-  //   notifyListeners();
-
-  //   try {
-  //     final payment = Payment(
-  //       id: 'PAY-${DateTime.now().millisecondsSinceEpoch}',
-  //       orderId: currentOrder!.id,
-  //       amount: currentOrder!.totalPrice,
-  //       method: method,
-  //       status: 'Pending',
-  //       paymentDate: DateTime.now(),
-  //     );
-
-  //     currentPayment = await processPaymentUseCase.execute(payment);
-  //     isLoading = false;
-  //     notifyListeners();
-  //     return true;
-  //   } catch (e) {
-  //     errorMessage = e.toString();
-  //     isLoading = false;
-  //     notifyListeners();
-  //     return false;
-  //   }
-  // }
 }

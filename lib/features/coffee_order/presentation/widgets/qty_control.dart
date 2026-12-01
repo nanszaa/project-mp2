@@ -1,9 +1,11 @@
+import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
 class QtyControls extends StatelessWidget {
-  final dynamic item; // Ganti menjadi CoffeeItem sesuai tipe model menu kamu
-  final dynamic notifier; // Ganti menjadi CoffeeNotifier
+  final CoffeeItem item; // Ganti menjadi CoffeeItem sesuai tipe model menu kamu
+  final CoffeeNotifier notifier; // Ganti menjadi CoffeeNotifier
   final VoidCallback? onAdded;
 
   const QtyControls({

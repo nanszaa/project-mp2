@@ -12,10 +12,6 @@ class MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int qty = notifier.cart
-        .where((cartItem) => cartItem.id == item.id)
-        .length;
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

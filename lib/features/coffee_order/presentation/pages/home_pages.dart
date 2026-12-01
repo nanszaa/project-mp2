@@ -2,7 +2,6 @@ import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.da
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/scanner_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
-import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
@@ -17,10 +16,10 @@ class HomePages extends StatefulWidget {
   const HomePages({
     super.key,
     required this.notifier,
-    required this.token,
-    required this.userId,
-    required this.username,
-    required this.member,
+    this.token,
+    this.userId,
+    this.username,
+    this.member,
   });
 
   @override
@@ -29,58 +28,21 @@ class HomePages extends StatefulWidget {
 
 class _HomePagesState extends State<HomePages> {
   int _selectedNavIndex = 0;
-  List<CoffeeItem> _allMenuItems = [];
-
-  String? _token;
-  String? _userId;
-  String? _username;
-  String? _member;
 
   @override
   void initState() {
     super.initState();
-
-    widget.notifier.addListener(_onNotifierChanged);
+    widget.notifier.loadSession(
+      initialToken: widget.token,
+      initialUserId: widget.userId,
+      initialUsername: widget.username,
+      initialMember: widget.member,
+    );
     widget.notifier.loadMenu();
-
-    _token = widget.token;
-    _userId = widget.userId;
-    _username = widget.username;
-    _member = widget.member;
-
-    // Ambil data terbaru dari UserInfo secara otomatis saat halaman dibuka
-    _loadUserInfo();
-  }
-
-  Future<void> _loadUserInfo() async {
-    final token = await UserInfo().getToken();
-    final userId = await UserInfo().getUserID();
-    final username = await UserInfo().getUsername();
-
-    if (mounted) {
-      setState(() {
-        _token = token ?? widget.token;
-        _userId = userId ?? widget.userId;
-        _username = username ?? widget.username;
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.notifier.removeListener(_onNotifierChanged);
-    super.dispose();
-  }
-
-  void _onNotifierChanged() {
-    if (!mounted) return;
-    setState(() {
-      _allMenuItems = widget.notifier.menuList;
-    });
   }
 
   void _onScanQrPressed() {
-    if (_token == null) {
+    if (widget.notifier.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Silakan login terlebih dahulu untuk scan QR meja.'),
@@ -98,11 +60,13 @@ class _HomePagesState extends State<HomePages> {
 
   @override
   Widget build(BuildContext context) {
+    final notifier = widget.notifier;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9F6F0), // Latar belakang krem hangat
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: widget.notifier,
+          listenable: notifier,
           builder: (context, _) {
             return Stack(
               children: [
@@ -111,32 +75,26 @@ class _HomePagesState extends State<HomePages> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Top Header
-                      _buildTopHeader(_username),
+                      _buildTopHeader(notifier.token, notifier.username),
                       const SizedBox(height: 20),
-                      // Greeting & Unscanned Badge
-                      _buildGreetingSection(_token, _username),
+                      _buildGreetingSection(notifier),
                       const SizedBox(height: 16),
-                      // Scan QR Banner Card (Primary Action)
-                      _buildScanQrBanner(_token),
+                      _buildScanQrBanner(notifier),
                       const SizedBox(height: 20),
-                      // Chef's Table Perks Promo
-                      _buildMemberPromoCard(_token),
+                      _buildMemberPromoCard(notifier),
                       const SizedBox(height: 20),
-                      // Menu List
-                      _buildMenuList(),
+                      _buildMenuList(notifier),
                       const SizedBox(height: 20),
-                      // Waiter Assistance Card
-                      _buildWaiterAssistanceCard(),
+                      _buildWaiterAssistanceCard(notifier),
                     ],
                   ),
                 ),
                 FloatingCartBar(
-                  notifier: widget.notifier,
-                  token: widget.token,
-                  userId: widget.userId,
-                  username: widget.username,
-                  member: widget.member,
+                  notifier: notifier,
+                  token: notifier.token,
+                  userId: notifier.userId,
+                  username: notifier.username,
+                  member: notifier.member,
                 ),
               ],
             );
@@ -147,18 +105,18 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  Widget _buildTopHeader(String? username) {
+  Widget _buildTopHeader(String? token, String? username) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
           children: const [
-            Icon(Icons.coffee, color: Color(0xFF4E342E), size: 28),
+            Icon(Icons.coffee, color: Color(0xFF4E342E), size: 16),
             SizedBox(width: 8),
             Text(
               'KopiKita',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF3E2723),
               ),
@@ -169,25 +127,25 @@ class _HomePagesState extends State<HomePages> {
           onPressed: () {
             // Arahkan ke halaman Login atau Profil
           },
-          icon: Icon(
-            _token != null ? Icons.person : Icons.login,
-            size: 18,
-            color: const Color(0xFF4E342E),
-          ),
           label: Text(
-            _token != null ? (username ?? 'Member') : 'Login',
+            token != null ? (username ?? 'Member') : 'Login',
             style: const TextStyle(
               color: Color(0xFF4E342E),
               fontWeight: FontWeight.w600,
             ),
+          ),
+          icon: Icon(
+            token != null ? Icons.person : Icons.login,
+            size: 16,
+            color: const Color(0xFF4E342E),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildGreetingSection(String? token, String? username) {
-    final bool hasTable = widget.notifier.activeTable != null;
+  Widget _buildGreetingSection(CoffeeNotifier notifier) {
+    final bool hasTable = notifier.activeTable != null;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -198,19 +156,19 @@ class _HomePagesState extends State<HomePages> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                token != null && username != null
-                    ? 'Halo, $username!'
+                notifier.token != null && notifier.username != null
+                    ? 'Halo, ${notifier.username}!'
                     : 'Selamat Datang!',
                 style: const TextStyle(
-                  fontSize: 22,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               const Text(
                 'Scan QR di meja untuk pesan & diantar langsung.',
-                style: TextStyle(fontSize: 13, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
           ),
@@ -246,8 +204,8 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  Widget _buildScanQrBanner(String? token) {
-    final bool hasTable = widget.notifier.activeTable != null;
+  Widget _buildScanQrBanner(CoffeeNotifier notifier) {
+    final bool hasTable = notifier.activeTable != null;
 
     return Container(
       width: double.infinity,
@@ -261,22 +219,22 @@ class _HomePagesState extends State<HomePages> {
         children: [
           Text(
             hasTable
-                ? 'Terhubung ke Meja ${widget.notifier.activeTable!.tableNumber}'
+                ? 'Terhubung ke Meja ${notifier.activeTable!.tableNumber}'
                 : 'Pesan dari Meja via Scan QR',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 18,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
-            token != null
+            notifier.token != null
                 ? 'Arahkan kamera ke QR code pada meja kosong, pilih menu, lalu bayar.'
                 : 'Login dulu ke aplikasi, lalu scan QR meja agar pesanan langsung diantar ke mejamu.',
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           ElevatedButton.icon(
             onPressed: _onScanQrPressed,
             style: ElevatedButton.styleFrom(
@@ -284,14 +242,17 @@ class _HomePagesState extends State<HomePages> {
               foregroundColor: const Color(0xFF3E2723),
             ),
             icon: const Icon(Icons.qr_code_scanner),
-            label: Text(hasTable ? 'Ganti / Scan Ulang QR' : 'Scan QR Meja'),
+            label: Text(
+              hasTable ? 'Ganti / Scan Ulang QR' : 'Scan QR Meja',
+              style: const TextStyle(fontSize: 14),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMemberPromoCard(String? token) {
+  Widget _buildMemberPromoCard(CoffeeNotifier notifier) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -309,7 +270,7 @@ class _HomePagesState extends State<HomePages> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  token != null
+                  notifier.token != null
                       ? 'Promo Khusus Member Aktif'
                       : 'Info Promo Member',
                   style: const TextStyle(
@@ -330,9 +291,10 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  Widget _buildMenuList() {
-    final allMenus = widget.notifier.menuList;
+  Widget _buildMenuList(CoffeeNotifier notifier) {
+    final allMenus = notifier.menuList;
     final previewMenus = allMenus.take(10).toList();
+
     return Column(
       children: [
         Row(
@@ -360,7 +322,10 @@ class _HomePagesState extends State<HomePages> {
               },
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFFB84A0F),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Row(
@@ -377,7 +342,7 @@ class _HomePagesState extends State<HomePages> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         // list 10 menu carousel
         previewMenus.isEmpty
             ? Text(
@@ -398,10 +363,6 @@ class _HomePagesState extends State<HomePages> {
   }
 
   Widget _buildMenuCarouselCard(CoffeeItem item) {
-    final int qty = widget.notifier.cart
-        .where((cartItem) => cartItem.id == item.id)
-        .length;
-
     return Container(
       width: 160,
       margin: const EdgeInsets.only(right: 12),
@@ -498,18 +459,16 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  Widget _buildWaiterAssistanceCard() {
+  Widget _buildWaiterAssistanceCard(CoffeeNotifier notifier) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(8, 32, 8, 32),
-      child: Expanded(
-        child: Text(
-          widget.notifier.activeTable != null
-              ? 'Setelah pembayaran berhasil, barista menyiapkan pesanan dan waiter/kasir akan mengantarnya ke Meja ${widget.notifier.activeTable!.tableNumber}.'
-              : 'Pesanan QR akan langsung diantar waiter/kasir ke meja setelah selesai dibuat. Butuh bantuan? Hubungi kasir atau waiter.',
-          style: const TextStyle(fontSize: 12, color: Colors.black87),
-          textAlign: TextAlign.center,
-        ),
+      child: Text(
+        notifier.activeTable != null
+            ? 'Setelah pembayaran berhasil, barista menyiapkan pesanan dan waiter/kasir akan mengantarnya ke Meja ${notifier.activeTable!.tableNumber}.'
+            : 'Pesanan QR akan langsung diantar waiter/kasir ke meja setelah selesai dibuat. Butuh bantuan? Hubungi kasir atau waiter.',
+        style: const TextStyle(fontSize: 12, color: Colors.black87),
+        textAlign: TextAlign.center,
       ),
     );
   }

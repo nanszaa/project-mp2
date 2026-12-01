@@ -1,7 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/application/helpers/api_clients.dart';
 import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/user.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:dio/dio.dart';
 
 class LoginService {

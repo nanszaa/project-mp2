@@ -4,9 +4,6 @@ import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/Menu_Item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 
-// Impor file CartPages untuk navigasi keranjang
-import 'package:coffee_shop/features/coffee_order/presentation/pages/cart_pages.dart';
-
 class MenuScreen extends StatefulWidget {
   final CoffeeNotifier notifier;
   final String? token;
@@ -17,10 +14,10 @@ class MenuScreen extends StatefulWidget {
   const MenuScreen({
     super.key,
     required this.notifier,
-    required this.token,
-    required this.userId,
-    required this.username,
-    required this.member,
+    this.token,
+    this.userId,
+    this.username,
+    this.member,
   });
 
   @override
@@ -38,33 +35,11 @@ class _MenuScreenState extends State<MenuScreen> {
 
   String _selectedCategory = 'Semua Menu';
 
-  List<CoffeeItem> _allMenuItems = [];
-
-  @override
-  void initState() {
-    super.initState();
-    widget.notifier.addListener(_onNotifierChanged);
-    widget.notifier.loadMenu();
-  }
-
-  @override
-  void dispose() {
-    widget.notifier.removeListener(_onNotifierChanged);
-    super.dispose();
-  }
-
-  void _onNotifierChanged() {
-    if (!mounted) return;
-    setState(() {
-      _allMenuItems = widget.notifier.menuList;
-    });
-  }
-
-  List<CoffeeItem> get _filteredMenuItems {
+  List<CoffeeItem> _filterMenus(List<CoffeeItem> menus) {
     if (_selectedCategory == 'Semua Menu') {
-      return _allMenuItems;
+      return menus;
     }
-    return _allMenuItems
+    return menus
         .where(
           (item) =>
               item.category.toLowerCase() == _selectedCategory.toLowerCase(),
@@ -74,12 +49,16 @@ class _MenuScreenState extends State<MenuScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final notifier = widget.notifier;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9F6F0),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: widget.notifier,
+          listenable: notifier,
           builder: (context, _) {
+            final filteredMenuItems = _filterMenus(notifier.menuList);
+
             return SizedBox.expand(
               child: Stack(
                 children: [
@@ -88,7 +67,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _menuHeader(context),
+                        _menuHeader(context, notifier),
                         const SizedBox(height: 20),
                         _categoryFilterRow(),
                         const SizedBox(height: 20),
@@ -103,12 +82,12 @@ class _MenuScreenState extends State<MenuScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _menuContent(),
+                        _menuContent(notifier, filteredMenuItems),
                       ],
                     ),
                   ),
                   FloatingCartBar(
-                    notifier: widget.notifier,
+                    notifier: notifier,
                     token: widget.token,
                     userId: widget.userId,
                     username: widget.username,
@@ -126,7 +105,11 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  Widget _menuHeader(BuildContext context) {
+  Widget _menuHeader(BuildContext context, CoffeeNotifier notifier) {
+    final String tableSubtitle = notifier.tableNumber.isNotEmpty
+        ? 'Dine-in • Meja ${notifier.tableNumber}'
+        : 'Belum Scan Meja';
+        
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -156,7 +139,7 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -164,7 +147,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
-                  'Dine-in • Meja 05',
+                  tableSubtitle,
                   style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
@@ -190,7 +173,6 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  // Chip Filter Kategori dengan Kursor Pointer
   Widget _buildCategoryChip(String label, bool isSelected) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -222,8 +204,8 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  Widget _menuContent() {
-    if (widget.notifier.isLoading) {
+  Widget _menuContent(CoffeeNotifier notifier, List<CoffeeItem> filteredMenuItems) {
+    if (notifier.isLoading) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40.0),
@@ -232,7 +214,7 @@ class _MenuScreenState extends State<MenuScreen> {
       );
     }
 
-    if (_filteredMenuItems.isEmpty) {
+    if (filteredMenuItems.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24.0),
         child: Center(
@@ -246,10 +228,10 @@ class _MenuScreenState extends State<MenuScreen> {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: _filteredMenuItems.map((item) {
+      children: filteredMenuItems.map((item) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12.0),
-          child: MenuItem(notifier: widget.notifier, item: item),
+          child: MenuItem(notifier: notifier, item: item),
         );
       }).toList(),
     );

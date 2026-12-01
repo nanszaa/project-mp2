@@ -1,11 +1,12 @@
 import 'package:coffee_shop/features/coffee_order/presentation/pages/cart_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:flutter/material.dart';
 // Sesuaikan import CartPages dan CoffeeNotifier dengan struktur folder proyekmu
 // import 'package:coffee_shop/features/coffee_order/presentation/pages/cart_pages.dart';
 // import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 
 class FloatingCartBar extends StatelessWidget {
-  final dynamic notifier; // Ganti menjadi CoffeeNotifier
+  final CoffeeNotifier notifier;
   final String? token;
   final String? userId;
   final String? username;
