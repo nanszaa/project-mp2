@@ -1,4 +1,3 @@
-import 'package:coffee_shop/features/coffee_order/application/services/table_number_service.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -12,7 +11,10 @@ class ScannerPages extends StatefulWidget {
 }
 
 class _ScannerPagesState extends State<ScannerPages> {
-  final MobileScannerController _scannerController = MobileScannerController();
+  final MobileScannerController _scannerController = MobileScannerController(
+    detectionSpeed: DetectionSpeed.normal,
+    facing: CameraFacing.back,
+  );
   bool _isFlashOn = false;
   bool _isScanning = false; // Flag untuk mencegah scan ganda berturut-turut
 
@@ -23,61 +25,32 @@ class _ScannerPagesState extends State<ScannerPages> {
   }
 
   // Fungsi untuk menangani hasil scan QR Code meja
-Future<void> _handleBarcodeScan(String code) async {
-    if (_isScanning) return;
-    setState(() {
-      _isScanning = true;
-    });
+  Future<void> _handleBarcodeScan(String rawCode) async {
+    if (_isScanning || !mounted) return;
+    _isScanning = true;
 
-    try {
-      // Membersihkan string: jika QR code berupa URL, ambil bagian terakhirnya (ID/Nomor Meja)
-      String tableId = code;
-      if (code.startsWith('http://') || code.startsWith('https://')) {
-        final uri = Uri.parse(code);
-        tableId = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : code;
-      }
+    // Hentikan sementara kamera agar tidak membaca frame berikutnya saat proses API
+    await _scannerController.stop();
 
-      // Panggil service menggunakan ID yang sudah dibersihkan
-      final tableData = await TableNumberService().getTableById(tableId);
+    await widget.notifier.scanTable(rawCode);
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (tableData != null && tableData.id != null) {
-        widget.notifier.activeTable = tableData;
-        widget.notifier.notifyListeners();
+    if (widget.notifier.activeTable != null &&
+        widget.notifier.errorMessage == null) {
+      // Berhasil: kembali ke halaman sebelumnya (HomePages akan otomatis update via ListenableBuilder)
+      Navigator.pop(context, widget.notifier.activeTable);
+    } else {
+      // Gagal / QR tidak valid: tampilkan pesan lalu aktifkan kembali kamera
+      final msg = widget.notifier.errorMessage ?? 'QR Code tidak valid. Silakan coba lagi.';
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Berhasil terhubung ke Meja ${tableData.tableNumber ?? tableId}'),
-            backgroundColor: Colors.green,
-          ),
-        );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
 
-        Navigator.pop(context);
-      } else {
-        _showErrorDialog('QR Code meja tidak terdaftar di sistem.');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      _showErrorDialog('Meja tidak ditemukan atau terjadi kesalahan koneksi.');
+      _isScanning = false;
+      await _scannerController.start();
     }
-  }
-
-  void _showErrorDialog(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
-    );
-    // Beri jeda sejenak sebelum mengizinkan scan ulang
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        setState(() {
-          _isScanning = false;
-        });
-      }
-    });
   }
 
   @override
@@ -90,10 +63,10 @@ Future<void> _handleBarcodeScan(String code) async {
           MobileScanner(
             controller: _scannerController,
             onDetect: (capture) {
-              final List<Barcode> barcodes = capture.barcodes;
-              for (final barcode in barcodes) {
+              if (_isScanning) return;
+              for (final barcode in capture.barcodes) {
                 final String? code = barcode.rawValue;
-                if (code != null && !_isScanning) {
+                if (code != null && code.trim().isNotEmpty) {
                   _handleBarcodeScan(code);
                   break;
                 }

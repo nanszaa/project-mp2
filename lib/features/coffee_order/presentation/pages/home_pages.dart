@@ -210,8 +210,6 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildScanQrBanner(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
-    final tableName =
-        notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
 
     return Container(
       width: double.infinity,
