@@ -10,15 +10,28 @@ class TableNumber {
   });
 
   factory TableNumber.fromMap(Map<String, dynamic> map) {
+    final Map<String, dynamic> source = map['data'] is Map<String, dynamic> ? map['data'] as Map<String, dynamic> : map;
+
+    final rawAvailable = source['is_available'];
+    bool parsedAvailable = false;
+    if (rawAvailable is bool) {
+      parsedAvailable = rawAvailable;
+    } else if (rawAvailable is num) {
+      parsedAvailable = rawAvailable != 0;
+    } else if (rawAvailable is String) {
+      parsedAvailable =
+          rawAvailable.toLowerCase() == 'true' || rawAvailable == '1';
+    }
+
     return TableNumber(
-      id: map["id"]?.toString() ?? '',
-      tableNumber: map["table_number"]?.toString() ?? '',
-      isAvailable: map["is_available"] ?? false,
+      id: source['id']?.toString() ?? '',
+      tableNumber: source['table_number']?.toString() ?? '',
+      isAvailable: parsedAvailable,
     );
   }
 
   factory TableNumber.fromJson(Map<String, dynamic> json) =>
-      TableNumber.fromJson(json);
+      TableNumber.fromMap(json);
 
   Map<String, dynamic> toMap() => {
     'id': id,
