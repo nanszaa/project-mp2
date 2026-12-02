@@ -103,15 +103,13 @@ class _ProfilePagesState extends State<ProfilePages> {
         Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.brown[50],
-                borderRadius: BorderRadius.circular(8),
+                color: Colors.grey[200],
+                shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.coffee,
-                color: Color(0xFF4A3319),
-                size: 20,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, size: 18),
+                onPressed: () => Navigator.pop(context),
               ),
             ),
             const SizedBox(width: 8),
