@@ -147,8 +147,7 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildGreetingSection(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
-    final tableName =
-        notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
+    final tableName = notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
