@@ -1,3 +1,4 @@
+import 'package:coffee_shop/features/coffee_order/application/services/table_number_service.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -11,14 +12,72 @@ class ScannerPages extends StatefulWidget {
 }
 
 class _ScannerPagesState extends State<ScannerPages> {
-  // Controller untuk mengontrol kamera (misal: flash, switch camera)
   final MobileScannerController _scannerController = MobileScannerController();
   bool _isFlashOn = false;
+  bool _isScanning = false; // Flag untuk mencegah scan ganda berturut-turut
 
   @override
   void dispose() {
     _scannerController.dispose();
     super.dispose();
+  }
+
+  // Fungsi untuk menangani hasil scan QR Code meja
+Future<void> _handleBarcodeScan(String code) async {
+    if (_isScanning) return;
+    setState(() {
+      _isScanning = true;
+    });
+
+    try {
+      // Membersihkan string: jika QR code berupa URL, ambil bagian terakhirnya (ID/Nomor Meja)
+      String tableId = code;
+      if (code.startsWith('http://') || code.startsWith('https://')) {
+        final uri = Uri.parse(code);
+        tableId = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : code;
+      }
+
+      // Panggil service menggunakan ID yang sudah dibersihkan
+      final tableData = await TableNumberService().getTableById(tableId);
+
+      if (!mounted) return;
+
+      if (tableData != null && tableData.id != null) {
+        widget.notifier.activeTable = tableData;
+        widget.notifier.notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Berhasil terhubung ke Meja ${tableData.tableNumber ?? tableId}'),
+            backgroundColor: Colors.green,
+          ),
+        );
+
+        Navigator.pop(context);
+      } else {
+        _showErrorDialog('QR Code meja tidak terdaftar di sistem.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showErrorDialog('Meja tidak ditemukan atau terjadi kesalahan koneksi.');
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+    // Beri jeda sejenak sebelum mengizinkan scan ulang
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        setState(() {
+          _isScanning = false;
+        });
+      }
+    });
   }
 
   @override
@@ -33,20 +92,16 @@ class _ScannerPagesState extends State<ScannerPages> {
             onDetect: (capture) {
               final List<Barcode> barcodes = capture.barcodes;
               for (final barcode in barcodes) {
-                // Ketika QR Code berhasil dibaca
                 final String? code = barcode.rawValue;
-                if (code != null) {
-                  // Tampilkan hasil scan atau arahkan ke halaman beranda meja terkait
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Berhasil Scan Meja: $code')),
-                  );
+                if (code != null && !_isScanning) {
+                  _handleBarcodeScan(code);
                   break;
                 }
               }
             },
           ),
 
-          // 2. Lapisan Transparan Gelap di atas kamera agar mirip desain Stitch
+          // 2. Lapisan Transparan Gelap di atas kamera
           Container(color: Colors.black.withOpacity(0.4)),
 
           // 3. Konten / Elemen UI di atas Kamera
@@ -60,7 +115,6 @@ class _ScannerPagesState extends State<ScannerPages> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Logo / Brand Kohi
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
@@ -75,8 +129,6 @@ class _ScannerPagesState extends State<ScannerPages> {
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
-
-                      // Status Kamera Aktif
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -108,8 +160,6 @@ class _ScannerPagesState extends State<ScannerPages> {
                           ],
                         ),
                       ),
-
-                      // Tombol Flashlight
                       GestureDetector(
                         onTap: () async {
                           setState(() {
@@ -123,15 +173,10 @@ class _ScannerPagesState extends State<ScannerPages> {
                             color: Colors.white.withOpacity(0.2),
                             shape: BoxShape.circle,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _isFlashOn ? Icons.flash_on : Icons.flash_off,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ],
+                          child: Icon(
+                            _isFlashOn ? Icons.flash_on : Icons.flash_off,
+                            color: Colors.white,
+                            size: 18,
                           ),
                         ),
                       ),
@@ -153,7 +198,6 @@ class _ScannerPagesState extends State<ScannerPages> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Teks Sambutan
                   const Text(
                     'Selamat Datang di Kohi Coffee',
                     style: TextStyle(
@@ -171,7 +215,6 @@ class _ScannerPagesState extends State<ScannerPages> {
                   ),
                   const Spacer(),
 
-                  // Catatan Kaki Bawah
                   const Text(
                     'QR Code tertera di plakat meja',
                     style: TextStyle(color: Colors.white60, fontSize: 10),
