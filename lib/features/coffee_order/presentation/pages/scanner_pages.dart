@@ -32,7 +32,7 @@ class _ScannerPagesState extends State<ScannerPages> {
 
     if (widget.notifier.activeTable != null) {
       // Berhasil: kembali ke halaman sebelumnya (HomePages akan otomatis update via ListenableBuilder)
-      Navigator.pop(context, widget.notifier.activeTable);
+      Navigator.pop(context);
     } else {
       // Gagal / QR tidak valid: tampilkan pesan lalu aktifkan kembali kamera
       final msg = widget.notifier.errorMessage ?? 'QR Code tidak valid. Silakan coba lagi.';
