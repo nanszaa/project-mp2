@@ -29,6 +29,7 @@ class TableNumberService {
   Future<TableNumber> getTableById(String id) async {
     final Response response = await ApiClient().get('table-number/${id}');
     TableNumber result = TableNumber.fromMap(response.data);
+    print('getTableById: ${result.toMap()}');
     return result;
   }
 

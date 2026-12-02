@@ -147,6 +147,8 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildGreetingSection(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
+    final tableName =
+        notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -191,7 +193,8 @@ class _HomePagesState extends State<HomePages> {
               ),
               const SizedBox(width: 6),
               Text(
-                hasTable ? widget.notifier.activeTable!.id : 'Belum Scan Meja',
+                // Menampilkan nomor meja secara dinamis dari notifier
+                hasTable ? 'Meja $tableName' : 'Belum Scan Meja',
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -207,6 +210,8 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildScanQrBanner(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
+    final tableName =
+        notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
 
     return Container(
       width: double.infinity,
