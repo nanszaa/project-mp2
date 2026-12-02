@@ -31,7 +31,6 @@ class _ScannerPagesState extends State<ScannerPages> {
     if (!mounted) return;
 
     if (widget.notifier.activeTable != null) {
-      print('table: ${widget.notifier.activeTable?.toMap()}');
       // Berhasil: kembali ke halaman sebelumnya (HomePages akan otomatis update via ListenableBuilder)
       Navigator.pop(context);
     } else {

@@ -30,6 +30,7 @@ class TableNumberService {
     final Response response = await ApiClient().get('table-number/${id}');
     TableNumber result = TableNumber.fromMap(response.data);
     print('getTableById: ${result.toMap()}');
+    print('table: $result');
     return result;
   }
 
