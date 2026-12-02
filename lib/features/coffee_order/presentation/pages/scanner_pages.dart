@@ -42,7 +42,6 @@ class _ScannerPagesState extends State<ScannerPages> {
       );
 
       _isScanning = false;
-      await _scannerController.start();
     }
   }
 
@@ -56,10 +55,10 @@ class _ScannerPagesState extends State<ScannerPages> {
           MobileScanner(
             controller: _scannerController,
             onDetect: (capture) {
-              if (_isScanning) return;
-              for (final barcode in capture.barcodes) {
+              final List<Barcode> barcodes = capture.barcodes;
+              for (final barcode in barcodes) {
                 final String? code = barcode.rawValue;
-                if (code != null && code.trim().isNotEmpty) {
+                if (code != null && !_isScanning) {
                   _handleBarcodeScan(code);
                   break;
                 }
