@@ -1,57 +1,102 @@
+import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:flutter/material.dart';
 
-class ProfilePages extends StatelessWidget {
-  const ProfilePages({super.key});
+class ProfilePages extends StatefulWidget {
+  final CoffeeNotifier notifier;
+  final String? token;
+  final String? userId;
+  final String? username;
+  final String? member;
+
+  const ProfilePages({
+    super.key,
+    required this.notifier,
+    this.token,
+    this.userId,
+    this.username,
+    this.member,
+  });
+
+  @override
+  State<ProfilePages> createState() => _ProfilePagesState();
+}
+
+class _ProfilePagesState extends State<ProfilePages> {
+  @override
+  void initState() {
+    super.initState();
+    widget.notifier.loadSession(
+      initialToken: widget.token,
+      initialUserId: widget.userId,
+      initialUsername: widget.username,
+      initialMember: widget.member,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final notifier = widget.notifier;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Top Bar / Header
-              _buildTopBar(),
-              const SizedBox(height: 16),
+        child: ListenableBuilder(
+          listenable: notifier,
+          builder: (context, _) {
+            final isLoggedIn = notifier.token != null;
+            final displayName = notifier.username ?? 'Tamu Kohi';
+            final activeTable = notifier.activeTable;
 
-              // 2. User Profile Card Info
-              _buildUserProfileHeader(),
-              const SizedBox(height: 16),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Top Bar / Header
+                  _buildTopBar(context, activeTable),
+                  const SizedBox(height: 16),
 
-              // 3. Kohi Fellowship Membership Card
-              _buildMembershipCard(),
-              const SizedBox(height: 16),
+                  // 2. User Profile Card Info
+                  _buildUserProfileHeader(displayName, isLoggedIn, activeTable),
+                  const SizedBox(height: 16),
 
-              // 4. Three Shortcut Cards (Riwayat, Voucher, Metode Bayar)
-              _buildShortcutCards(),
-              const SizedBox(height: 16),
+                  // 3. Kohi Fellowship Membership Card
+                  _buildMembershipCard(context, isLoggedIn, notifier),
+                  const SizedBox(height: 16),
 
-              // 5. Default Coffee Recipe Preferences
-              _buildDefaultRecipeSection(),
-              const SizedBox(height: 16),
+                  // 4. Three Shortcut Cards (Riwayat, Voucher, Metode Bayar)
+                  _buildShortcutCards(context),
+                  const SizedBox(height: 16),
 
-              // 6. Settings & Support List
-              _buildSettingsSection(context),
-              const SizedBox(height: 20),
+                  // 5. Default Coffee Recipe Preferences
+                  _buildDefaultRecipeSection(context),
+                  const SizedBox(height: 16),
 
-              // 7. Logout Button
-              _buildLogoutButton(),
-              const SizedBox(height: 16),
+                  // 6. Settings & Support List
+                  _buildSettingsSection(context),
+                  const SizedBox(height: 20),
 
-              // 8. App Version Footer
-              _buildAppVersionFooter(),
-              const SizedBox(height: 20),
-            ],
-          ),
+                  // 7. Logout Button
+                  _buildLogoutButton(context, notifier),
+                  const SizedBox(height: 16),
+
+                  // 8. App Version Footer
+                  _buildAppVersionFooter(),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(BuildContext context, dynamic activeTable) {
+    final tableText = activeTable != null
+        ? 'Meja ${activeTable.tableNumber} • Dine-in'
+        : 'Belum Scan Meja';
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -63,14 +108,24 @@ class ProfilePages extends StatelessWidget {
                 color: Colors.brown[50],
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.coffee, color: Color(0xFF4A3319), size: 20),
+              child: const Icon(
+                Icons.coffee,
+                color: Color(0xFF4A3319),
+                size: 20,
+              ),
             ),
             const SizedBox(width: 8),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Kohi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text('Meja 04 • Dine-in', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                const Text(
+                  'Kohi',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                Text(
+                  tableText,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
               ],
             ),
           ],
@@ -79,14 +134,24 @@ class ProfilePages extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey[200],
+              ),
               child: const Icon(Icons.search, size: 20, color: Colors.black87),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
-              child: const Icon(Icons.notifications_none, size: 20, color: Colors.black87),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey[200],
+              ),
+              child: const Icon(
+                Icons.notifications_none,
+                size: 20,
+                color: Colors.black87,
+              ),
             ),
           ],
         ),
@@ -94,7 +159,7 @@ class ProfilePages extends StatelessWidget {
     );
   }
 
-  Widget _buildUserProfileHeader() {
+  Widget _buildUserProfileHeader(String username, bool isLoggedIn, dynamic activeTable) {
     return Row(
       children: [
         Container(
@@ -113,12 +178,13 @@ class ProfilePages extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Sarah Amanda',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Text(
+                    username,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(width: 6),
-                  Container(
+                  if(isLoggedIn)
+                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFDECD0),
@@ -127,14 +193,14 @@ class ProfilePages extends StatelessWidget {
                     child: const Text(
                       'Gold',
                       style: TextStyle(color: Colors.brown, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 2),
-              const Text(
-                'sarah.amanda@email.com',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+              Text(
+                isLoggedIn ? '${username.toLowerCase().replaceAll(' ', '')}@email.com' : 'Belum Login',
+                style: const TextStyle(color: Colors.grey, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Row(
@@ -142,12 +208,21 @@ class ProfilePages extends StatelessWidget {
                   Container(
                     width: 6,
                     height: 6,
-                    decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: activeTable != null ? Colors.green : Colors.orange,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  const Text(
-                    'Terkoneksi Meja 04 • Dine-in',
-                    style: TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w500),
+                  Text(
+                    activeTable != null
+                        ? 'Terkoneksi Meja ${activeTable.tableNumber} • Dine-in'
+                        : 'Belum Terhubung Meja',
+                    style: TextStyle(
+                      color: activeTable != null ? Colors.green : Colors.orange[800],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -166,7 +241,7 @@ class ProfilePages extends StatelessWidget {
     );
   }
 
-  Widget _buildMembershipCard() {
+  Widget _buildMembershipCard(BuildContext context, bool isLoggedIn, CoffeeNotifier notifier) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -180,13 +255,13 @@ class ProfilePages extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
+              const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'KOHI FELLOWSHIP',
                     style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
-                  ),
+                    ),
                   SizedBox(height: 2),
                   Text(
                     'Kohi Gold Member',
@@ -214,7 +289,7 @@ class ProfilePages extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: const [
               Text('Progress ke Platinum', style: TextStyle(color: Colors.white70, fontSize: 11)),
-              Text('350 / 500 Pts', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              Text('350 / 500 Pts', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 6),
@@ -234,12 +309,16 @@ class ProfilePages extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'ID: KH-8849-GLD',
-                style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+              Text(
+                isLoggedIn && notifier.userId != null ? 'ID: KH-${notifier.userId}-GLD' : 'ID: KH-GUEST-GLD',
+                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
               ),
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Fitur Tukar Poin belum tersedia.')),
+                  );
+                },
                 icon: const Icon(Icons.local_offer_outlined, size: 14, color: Colors.brown),
                 label: const Text('Tukar Poin', style: TextStyle(color: Colors.brown, fontSize: 12, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
@@ -256,25 +335,26 @@ class ProfilePages extends StatelessWidget {
     );
   }
 
-  Widget _buildShortcutCards() {
+  Widget _buildShortcutCards(BuildContext context) {
     return Row(
       children: [
         Expanded(child: _shortcutItem(Icons.receipt_long, 'Riwayat Pesanan', '14 Order')),
         const SizedBox(width: 8),
-        Expanded(child: _shortcutItem(Icons.local_activity_outlined, 'Voucher Saya', '3 Aktif', hasBadge: true)),
+        Expanded(child: _shortcutItem(Icons.local_activity_outlined, 'Voucher Saya', '3 Aktif', hasBadge: true,)),
         const SizedBox(width: 8),
         Expanded(child: _shortcutItem(Icons.account_balance_wallet_outlined, 'Metode Bayar', 'QRIS / GoPay')),
       ],
     );
   }
 
-  Widget _shortcutItem(IconData icon, String title, String subtitle, {bool hasBadge = false}) {
+  Widget _shortcutItem(IconData icon,String title, String subtitle, {bool hasBadge = false}) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity (0.03), blurRadius: 5, offset: const Offset(0, 2))], 
+        border: Border.all(color: Colors.grey.shade100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,7 +367,7 @@ class ProfilePages extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(color: Color(0xFF4A3319), shape: BoxShape.circle),
-                  child: const Text('3', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                  child: const Text('3', style: TextStyle(color: Colors.white, fontSize: 9,fontWeight: FontWeight.bold)),
                 ),
             ],
           ),
@@ -300,13 +380,14 @@ class ProfilePages extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultRecipeSection() {
+  Widget _buildDefaultRecipeSection(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 5, offset: const Offset(0, 2))],
+        border: Border.all(color: Colors.grey.shade100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,7 +433,7 @@ class ProfilePages extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.w500)),
+      child: Text(label,  style: const TextStyle(fontSize: 11,  color: Colors.black87,  fontWeight: FontWeight.w500)),
     );
   }
 
@@ -362,7 +443,8 @@ class ProfilePages extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 5, offset: const Offset(0, 2))],
+        border: Border.all(color: Colors.grey.shade100),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,10 +453,10 @@ class ProfilePages extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
               'PENGATURAN & BANTUAN',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 0.5),
+              style: TextStyle( fontSize: 10,fontWeight: FontWeight.bold,color: Colors.grey,letterSpacing: 0.5),
             ),
           ),
-          _settingItem(Icons.location_on_outlined, 'Alamat & Meja Tersimpan', 'Kohi Senopati • Meja 04 Favorit'),
+          _settingItem(Icons.location_on_outlined, 'Alamat & Meja Tersimpan', 'Kohi Senopati • Meja Favorit'),
           _settingItem(Icons.receipt_outlined, 'Riwayat Transaksi & Struk Digital', 'Unduh e-receipt dan pajak pesanan'),
           _settingItem(Icons.headset_mic_outlined, 'Pusat Bantuan Barista & FAQ', 'Tanya seputar seduhan atau kendala akun'),
           _settingItem(Icons.lock_outline, 'Keamanan Akun & Notifikasi', 'Biometrik, PIN Transaksi & Promo', showDivider: false),
@@ -398,37 +480,55 @@ class ProfilePages extends StatelessWidget {
           onTap: () {},
         ),
         if (showDivider)
-          const Divider(height: 1, color: Color(0xFFF2F2F2), indent: 60, endIndent: 16),
+          const Divider(
+            height: 1,
+            color: Color(0xFFF2F2F2),
+            indent: 60,
+            endIndent: 16,
+          ),
       ],
     );
   }
 
-  Widget _buildLogoutButton() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.logout, size: 18, color: Colors.redAccent),
-          SizedBox(width: 8),
-          Text(
-            'Keluar dari Akun',
-            style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-        ],
+  Widget _buildLogoutButton(BuildContext context, CoffeeNotifier notifier) {
+    return InkWell(
+      onTap: () {
+        // Membersihkan sesi/token saat logout
+        notifier.loadSession(
+          initialToken: null,
+          initialUserId: null,
+          initialUsername: null,
+          initialMember: null,
+        );
+        Navigator.pop(context);
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.red.shade200),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.logout, size: 18, color: Colors.redAccent),
+            SizedBox(width: 8),
+            Text(
+              'Keluar dari Akun',
+              style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildAppVersionFooter() {
-    return Center(
-      child: const Text(
+    return const Center(
+      child: Text(
         'Kohi Coffee App v2.4.0 (104) • Dibuat dengan cinta untuk penikmat kopi',
         style: TextStyle(color: Colors.grey, fontSize: 10),
         textAlign: TextAlign.center,
