@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/profile_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/scanner_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
@@ -127,6 +128,10 @@ class _HomePagesState extends State<HomePages> {
         TextButton.icon(
           onPressed: () {
             // Arahkan ke halaman Login atau Profil
+            Navigator.push(
+              context, 
+              MaterialPageRoute(builder: (context) => ProfilePages(notifier: widget.notifier, token: token, userId: widget.notifier.userId, username: username, member: widget.notifier.member)),
+            );
           },
           label: Text(
             token != null ? (username ?? 'Member') : 'Login',
