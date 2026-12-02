@@ -11,10 +11,7 @@ class ScannerPages extends StatefulWidget {
 }
 
 class _ScannerPagesState extends State<ScannerPages> {
-  final MobileScannerController _scannerController = MobileScannerController(
-    detectionSpeed: DetectionSpeed.normal,
-    facing: CameraFacing.back,
-  );
+  final MobileScannerController _scannerController = MobileScannerController();
   bool _isFlashOn = false;
   bool _isScanning = false; // Flag untuk mencegah scan ganda berturut-turut
 
@@ -29,15 +26,11 @@ class _ScannerPagesState extends State<ScannerPages> {
     if (_isScanning || !mounted) return;
     _isScanning = true;
 
-    // Hentikan sementara kamera agar tidak membaca frame berikutnya saat proses API
-    await _scannerController.stop();
-
     await widget.notifier.scanTable(rawCode);
 
     if (!mounted) return;
 
-    if (widget.notifier.activeTable != null &&
-        widget.notifier.errorMessage == null) {
+    if (widget.notifier.activeTable != null) {
       // Berhasil: kembali ke halaman sebelumnya (HomePages akan otomatis update via ListenableBuilder)
       Navigator.pop(context, widget.notifier.activeTable);
     } else {
