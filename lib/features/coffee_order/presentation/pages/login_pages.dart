@@ -2,6 +2,7 @@ import 'package:coffee_shop/features/coffee_order/application/services/login_ser
 import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/register_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class LoginPages extends StatefulWidget {
@@ -30,9 +31,16 @@ class _LoginPagesState extends State<LoginPages> {
   final _passwordCtrl = TextEditingController();
 
   @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F6F0), // Warna latar belakang krem hangat
+      backgroundColor: AppColors.surfaceBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -49,25 +57,25 @@ class _LoginPagesState extends State<LoginPages> {
                     width: 72,
                     height: 72,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFFDECD0),
+                      color: AppColors.softCream,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.restaurant,
-                      color: Color(0xFFB84A0F),
+                      color: AppColors.accentOrange,
                       size: 36,
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surfaceWhite,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.table_bar,
                       size: 16,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -80,14 +88,18 @@ class _LoginPagesState extends State<LoginPages> {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Selamat Datang, Silahkan Login',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 24),
 
@@ -95,7 +107,7 @@ class _LoginPagesState extends State<LoginPages> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceWhite,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
@@ -110,13 +122,13 @@ class _LoginPagesState extends State<LoginPages> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Label & Field Email (Menggunakan method yang benar)
+                      // Label & Field Email
                       const Text(
                         'Email Address',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -129,7 +141,7 @@ class _LoginPagesState extends State<LoginPages> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -154,17 +166,17 @@ class _LoginPagesState extends State<LoginPages> {
   Widget _nameTextField() {
     return TextFormField(
       controller: _nameCtrl,
-      style: const TextStyle(fontSize: 14, color: Colors.black87),
+      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: 'arta@gmail.com',
-        hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
         prefixIcon: const Icon(
           Icons.alternate_email,
-          color: Colors.grey,
+          color: AppColors.textHint,
           size: 20,
         ),
         filled: true,
-        fillColor: const Color(0xFFF7F5F0),
+        fillColor: AppColors.surfaceBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -179,7 +191,7 @@ class _LoginPagesState extends State<LoginPages> {
           return 'Username tidak boleh kosong';
         }
         return null;
-      },
+      }
     );
   }
 
@@ -187,22 +199,22 @@ class _LoginPagesState extends State<LoginPages> {
     return TextFormField(
       controller: _passwordCtrl,
       obscureText: true,
-      style: const TextStyle(fontSize: 14, color: Colors.black87),
+      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: 'Enter your password',
-        hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
         prefixIcon: const Icon(
           Icons.lock_outline,
-          color: Colors.grey,
+          color: AppColors.textHint,
           size: 20,
         ),
         suffixIcon: const Icon(
           Icons.visibility_off_outlined,
-          color: Colors.grey,
+          color: AppColors.textHint,
           size: 20,
         ),
         filled: true,
-        fillColor: const Color(0xFFF7F5F0),
+        fillColor: AppColors.surfaceBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -226,8 +238,8 @@ class _LoginPagesState extends State<LoginPages> {
       width: double.infinity,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFB84A0F),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.accentOrange,
+          foregroundColor: AppColors.surfaceWhite,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -273,9 +285,9 @@ class _LoginPagesState extends State<LoginPages> {
             }
           }
         },
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Text(
               "Sign In",
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
@@ -293,8 +305,8 @@ class _LoginPagesState extends State<LoginPages> {
       width: double.infinity,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          backgroundColor: const Color(0xFFF7F5F0),
-          foregroundColor: const Color(0xFFB84A0F),
+          backgroundColor: AppColors.surfaceBg,
+          foregroundColor: AppColors.accentOrange,
           side: BorderSide.none,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(

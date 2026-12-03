@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class RegisterPages extends StatelessWidget {
@@ -21,23 +22,28 @@ class RegisterPages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
-        0xFFF9F6F0,
-      ), // Warna latar belakang krem hangat
+      backgroundColor: AppColors.surfaceBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, size: 18),
-                  onPressed: () => Navigator.pop(context),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.circleButtonBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      size: 18,
+                      color: AppColors.textPrimary,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -50,25 +56,25 @@ class RegisterPages extends StatelessWidget {
                     width: 72,
                     height: 72,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFFDECD0),
+                      color: AppColors.softCream,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.restaurant,
-                      color: Color(0xFFB84A0F),
+                      color: AppColors.accentOrange,
                       size: 36,
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surfaceWhite,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.table_bar,
                       size: 16,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -81,14 +87,18 @@ class RegisterPages extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black87,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Dine-in made effortless. Sign in to sync your party, split tabs, and reorder in seconds.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 24),
 
@@ -96,7 +106,7 @@ class RegisterPages extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surfaceWhite,
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
@@ -114,36 +124,38 @@ class RegisterPages extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextField(
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(
                           Icons.alternate_email,
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         hintText: 'Peri',
                         hintStyle: const TextStyle(
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF7F5F0),
+                        fillColor: AppColors.surfaceBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 14,
+                          horizontal: 16,
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
 
                     // Email Address Field
@@ -152,125 +164,125 @@ class RegisterPages extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextField(
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(
                           Icons.alternate_email,
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         hintText: 'patron@gusteau.com',
                         hintStyle: const TextStyle(
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF7F5F0),
+                        fillColor: AppColors.surfaceBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 14,
+                          horizontal: 16,
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
 
-                    // Password Field & Forgot Password
+                    // Password Field
                     const Text(
                       'Password',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextField(
                       obscureText: true,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(
                           Icons.lock_outline,
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         suffixIcon: const Icon(
                           Icons.visibility_off_outlined,
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         hintText: 'Masukkan password',
                         hintStyle: const TextStyle(
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF7F5F0),
+                        fillColor: AppColors.surfaceBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 14,
+                          horizontal: 16,
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 16),
 
-                    // Password Field & Forgot Password
+                    // Nomor Telepon Field
                     const Text(
                       'Nomor Telepon',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 8),
-
                     TextField(
-                      obscureText: true,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(
-                          Icons.lock_outline,
-                          color: Colors.grey,
-                          size: 20,
-                        ),
-                        suffixIcon: const Icon(
-                          Icons.visibility_off_outlined,
-                          color: Colors.grey,
+                          Icons.phone_outlined,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         hintText: 'Masukkan nomor telepon',
                         hintStyle: const TextStyle(
-                          color: Colors.grey,
+                          color: AppColors.textHint,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF7F5F0),
+                        fillColor: AppColors.surfaceBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: 14,
+                          horizontal: 16,
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 24),
 
                     // Tombol Create an Account
                     SizedBox(
@@ -280,22 +292,28 @@ class RegisterPages extends StatelessWidget {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => HomePages(notifier: notifier, token: token, userId: userId, username: username, member: member),
+                              builder: (context) => HomePages(
+                                notifier: notifier,
+                                token: token,
+                                userId: userId,
+                                username: username,
+                                member: member,
+                              ),
                             ),
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFB84A0F),
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.accentOrange,
+                          foregroundColor: AppColors.surfaceWhite,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
                           elevation: 0,
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
+                          children: [
                             Text(
                               'Create an Account',
                               style: TextStyle(

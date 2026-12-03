@@ -1,4 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePages extends StatefulWidget {
@@ -38,7 +39,7 @@ class _ProfilePagesState extends State<ProfilePages> {
     final notifier = widget.notifier;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: AppColors.surfaceBg,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: notifier,
@@ -103,12 +104,16 @@ class _ProfilePagesState extends State<ProfilePages> {
         Row(
           children: [
             Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
+              decoration: const BoxDecoration(
+                color: AppColors.circleButtonBg,
                 shape: BoxShape.circle,
               ),
               child: IconButton(
-                icon: const Icon(Icons.arrow_back, size: 18),
+                icon: const Icon(
+                  Icons.arrow_back,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -118,11 +123,18 @@ class _ProfilePagesState extends State<ProfilePages> {
               children: [
                 const Text(
                   'Kohi',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 Text(
                   tableText,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -132,23 +144,27 @@ class _ProfilePagesState extends State<ProfilePages> {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey[200],
+                color: AppColors.circleButtonBg,
               ),
-              child: const Icon(Icons.search, size: 20, color: Colors.black87),
+              child: const Icon(
+                Icons.search,
+                size: 20,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey[200],
+                color: AppColors.circleButtonBg,
               ),
               child: const Icon(
                 Icons.notifications_none,
                 size: 20,
-                color: Colors.black87,
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -157,17 +173,18 @@ class _ProfilePagesState extends State<ProfilePages> {
     );
   }
 
-  Widget _buildUserProfileHeader(String username, bool isLoggedIn, dynamic activeTable) {
+  Widget _buildUserProfileHeader(
+      String username, bool isLoggedIn, dynamic activeTable) {
     return Row(
       children: [
         Container(
           width: 65,
           height: 65,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.grey[300],
+            color: AppColors.imagePlaceholder,
           ),
-          child: const Icon(Icons.person, size: 35, color: Colors.grey),
+          child: const Icon(Icons.person, size: 35, color: AppColors.textHint),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -178,27 +195,43 @@ class _ProfilePagesState extends State<ProfilePages> {
                 children: [
                   Text(
                     username,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   const SizedBox(width: 6),
-                  if(isLoggedIn)
-                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFDECD0),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Text(
-                      'Gold',
-                      style: TextStyle(color: Colors.brown, fontSize: 10, fontWeight: FontWeight.bold),
+                  if (isLoggedIn)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.softCream,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Gold',
+                        style: TextStyle(
+                          color: AppColors.primaryBrown,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: 2),
               Text(
-                isLoggedIn ? '${username.toLowerCase().replaceAll(' ', '')}@email.com' : 'Belum Login',
-                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                isLoggedIn
+                    ? '${username.toLowerCase().replaceAll(' ', '')}@email.com'
+                    : 'Belum Login',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 4),
               Row(
@@ -217,7 +250,9 @@ class _ProfilePagesState extends State<ProfilePages> {
                         ? 'Terkoneksi Meja ${activeTable.tableNumber} • Dine-in'
                         : 'Belum Terhubung Meja',
                     style: TextStyle(
-                      color: activeTable != null ? Colors.green : Colors.orange[800],
+                      color: activeTable != null
+                          ? Colors.green
+                          : Colors.orange[800],
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -229,22 +264,27 @@ class _ProfilePagesState extends State<ProfilePages> {
         ),
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.grey[200],
+            color: AppColors.circleButtonBg,
           ),
-          child: const Icon(Icons.edit_outlined, size: 18, color: Colors.black87),
+          child: const Icon(
+            Icons.edit_outlined,
+            size: 18,
+            color: AppColors.textPrimary,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMembershipCard(BuildContext context, bool isLoggedIn, CoffeeNotifier notifier) {
+  Widget _buildMembershipCard(
+      BuildContext context, bool isLoggedIn, CoffeeNotifier notifier) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF322216), // Cokelat sangat gelap / hampir hitam
+        color: AppColors.primaryBrown,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -252,49 +292,81 @@ class _ProfilePagesState extends State<ProfilePages> {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
+            children: const [
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'KOHI FELLOWSHIP',
-                    style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
                     ),
+                  ),
                   SizedBox(height: 2),
                   Text(
                     'Kohi Gold Member',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
-              const Icon(Icons.card_membership, color: Colors.white30, size: 36),
+              Icon(Icons.card_membership, color: Colors.white30, size: 36),
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Total Saldo Poin', style: TextStyle(color: Colors.white70, fontSize: 11)),
+          const Text(
+            'Total Saldo Poin',
+            style: TextStyle(color: Colors.white70, fontSize: 11),
+          ),
           const SizedBox(height: 2),
-          Row(
+          const Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
-            children: const [
-              Text('350', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+            children: [
+              Text(
+                '350',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               SizedBox(width: 4),
-              Text('Kohi Pts', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(
+                'Kohi Pts',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text('Progress ke Platinum', style: TextStyle(color: Colors.white70, fontSize: 11)),
-              Text('350 / 500 Pts', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+            children: [
+              Text(
+                'Progress ke Platinum',
+                style: TextStyle(color: Colors.white70, fontSize: 11),
+              ),
+              Text(
+                '350 / 500 Pts',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
           LinearProgressIndicator(
             value: 350 / 500,
             backgroundColor: Colors.white24,
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFDECD0)),
+            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.softCream),
             minHeight: 6,
             borderRadius: BorderRadius.circular(4),
           ),
@@ -308,21 +380,45 @@ class _ProfilePagesState extends State<ProfilePages> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                isLoggedIn && notifier.userId != null ? 'ID: KH-${notifier.userId}-GLD' : 'ID: KH-GUEST-GLD',
-                style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                isLoggedIn && notifier.userId != null
+                    ? 'ID: KH-${notifier.userId}-GLD'
+                    : 'ID: KH-GUEST-GLD',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               ElevatedButton.icon(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Fitur Tukar Poin belum tersedia.')),
+                    const SnackBar(
+                      content: Text('Fitur Tukar Poin belum tersedia.'),
+                    ),
                   );
                 },
-                icon: const Icon(Icons.local_offer_outlined, size: 14, color: Colors.brown),
-                label: const Text('Tukar Poin', style: TextStyle(color: Colors.brown, fontSize: 12, fontWeight: FontWeight.bold)),
+                icon: const Icon(
+                  Icons.local_offer_outlined,
+                  size: 14,
+                  color: AppColors.primaryBrown,
+                ),
+                label: const Text(
+                  'Tukar Poin',
+                  style: TextStyle(
+                    color: AppColors.primaryBrown,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFDECD0),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  backgroundColor: AppColors.softCream,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -336,23 +432,53 @@ class _ProfilePagesState extends State<ProfilePages> {
   Widget _buildShortcutCards(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _shortcutItem(Icons.receipt_long, 'Riwayat Pesanan', '14 Order')),
+        Expanded(
+          child: _shortcutItem(
+            Icons.receipt_long,
+            'Riwayat Pesanan',
+            '14 Order',
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _shortcutItem(Icons.local_activity_outlined, 'Voucher Saya', '3 Aktif', hasBadge: true,)),
+        Expanded(
+          child: _shortcutItem(
+            Icons.local_activity_outlined,
+            'Voucher Saya',
+            '3 Aktif',
+            hasBadge: true,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _shortcutItem(Icons.account_balance_wallet_outlined, 'Metode Bayar', 'QRIS / GoPay')),
+        Expanded(
+          child: _shortcutItem(
+            Icons.account_balance_wallet_outlined,
+            'Metode Bayar',
+            'QRIS / GoPay',
+          ),
+        ),
       ],
     );
   }
 
-  Widget _shortcutItem(IconData icon,String title, String subtitle, {bool hasBadge = false}) {
+  Widget _shortcutItem(
+    IconData icon,
+    String title,
+    String subtitle, {
+    bool hasBadge = false,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity (0.03), blurRadius: 5, offset: const Offset(0, 2))], 
-        border: Border.all(color: Colors.grey.shade100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,19 +486,42 @@ class _ProfilePagesState extends State<ProfilePages> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, size: 20, color: const Color(0xFF4A3319)),
+              Icon(icon, size: 20, color: AppColors.primaryBrown),
               if (hasBadge)
                 Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Color(0xFF4A3319), shape: BoxShape.circle),
-                  child: const Text('3', style: TextStyle(color: Colors.white, fontSize: 9,fontWeight: FontWeight.bold)),
+                  decoration: const BoxDecoration(
+                    color: AppColors.accentOrange,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Text(
+                    '3',
+                    style: TextStyle(
+                      color: AppColors.surfaceWhite,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: AppColors.textPrimary,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 10)),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10,
+            ),
+          ),
         ],
       ),
     );
@@ -382,10 +531,16 @@ class _ProfilePagesState extends State<ProfilePages> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 5, offset: const Offset(0, 2))],
-        border: Border.all(color: Colors.grey.shade100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,18 +550,35 @@ class _ProfilePagesState extends State<ProfilePages> {
             children: const [
               Row(
                 children: [
-                  Icon(Icons.tune, size: 16, color: Colors.black87),
+                  Icon(Icons.tune, size: 16, color: AppColors.textPrimary),
                   SizedBox(width: 6),
-                  Text('Racikan Default Saya', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  Text(
+                    'Racikan Default Saya',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
                 ],
               ),
-              Text('Atur', style: TextStyle(color: Colors.brown, fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(
+                'Atur',
+                style: TextStyle(
+                  color: AppColors.primaryBrown,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
           const Text(
             'Kohi Barista akan otomatis merekomendasikan takaran favoritmu saat order:',
-            style: TextStyle(color: Colors.grey, fontSize: 11),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -427,11 +599,18 @@ class _ProfilePagesState extends State<ProfilePages> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: AppColors.surfaceBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: Text(label,  style: const TextStyle(fontSize: 11,  color: Colors.black87,  fontWeight: FontWeight.w500)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 11,
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 
@@ -439,10 +618,16 @@ class _ProfilePagesState extends State<ProfilePages> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 5, offset: const Offset(0, 2))],
-        border: Border.all(color: Colors.grey.shade100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,36 +636,83 @@ class _ProfilePagesState extends State<ProfilePages> {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
               'PENGATURAN & BANTUAN',
-              style: TextStyle( fontSize: 10,fontWeight: FontWeight.bold,color: Colors.grey,letterSpacing: 0.5),
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textHint,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
-          _settingItem(Icons.location_on_outlined, 'Alamat & Meja Tersimpan', 'Kohi Senopati • Meja Favorit'),
-          _settingItem(Icons.receipt_outlined, 'Riwayat Transaksi & Struk Digital', 'Unduh e-receipt dan pajak pesanan'),
-          _settingItem(Icons.headset_mic_outlined, 'Pusat Bantuan Barista & FAQ', 'Tanya seputar seduhan atau kendala akun'),
-          _settingItem(Icons.lock_outline, 'Keamanan Akun & Notifikasi', 'Biometrik, PIN Transaksi & Promo', showDivider: false),
+          _settingItem(
+            Icons.location_on_outlined,
+            'Alamat & Meja Tersimpan',
+            'Kohi Senopati • Meja Favorit',
+          ),
+          _settingItem(
+            Icons.receipt_outlined,
+            'Riwayat Transaksi & Struk Digital',
+            'Unduh e-receipt dan pajak pesanan',
+          ),
+          _settingItem(
+            Icons.headset_mic_outlined,
+            'Pusat Bantuan Barista & FAQ',
+            'Tanya seputar seduhan atau kendala akun',
+          ),
+          _settingItem(
+            Icons.lock_outline,
+            'Keamanan Akun & Notifikasi',
+            'Biometrik, PIN Transaksi & Promo',
+            showDivider: false,
+          ),
         ],
       ),
     );
   }
 
-  Widget _settingItem(IconData icon, String title, String subtitle, {bool showDivider = true}) {
+  Widget _settingItem(
+    IconData icon,
+    String title,
+    String subtitle, {
+    bool showDivider = true,
+  }) {
     return Column(
       children: [
         ListTile(
           leading: Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(10)),
-            child: Icon(icon, size: 18, color: Colors.black87),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18, color: AppColors.textPrimary),
           ),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-          subtitle: Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 11)),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+          trailing: const Icon(
+            Icons.arrow_forward_ios,
+            size: 14,
+            color: AppColors.textHint,
+          ),
           onTap: () {},
         ),
         if (showDivider)
           const Divider(
             height: 1,
-            color: Color(0xFFF2F2F2),
+            color: AppColors.borderSubtle,
             indent: 60,
             endIndent: 16,
           ),
@@ -491,7 +723,6 @@ class _ProfilePagesState extends State<ProfilePages> {
   Widget _buildLogoutButton(BuildContext context, CoffeeNotifier notifier) {
     return InkWell(
       onTap: () {
-        // Membersihkan sesi/token saat logout
         notifier.loadSession(
           initialToken: null,
           initialUserId: null,
@@ -505,18 +736,22 @@ class _ProfilePagesState extends State<ProfilePages> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surfaceWhite,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.red.shade200),
         ),
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Icon(Icons.logout, size: 18, color: Colors.redAccent),
             SizedBox(width: 8),
             Text(
               'Keluar dari Akun',
-              style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 13),
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
             ),
           ],
         ),
@@ -528,7 +763,7 @@ class _ProfilePagesState extends State<ProfilePages> {
     return const Center(
       child: Text(
         'Kohi Coffee App v2.4.0 (104) • Dibuat dengan cinta untuk penikmat kopi',
-        style: TextStyle(color: Colors.grey, fontSize: 10),
+        style: TextStyle(color: AppColors.textHint, fontSize: 10),
         textAlign: TextAlign.center,
       ),
     );

@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 // ==============================================================
 class AppColors {
   // Warna Identitas Utama Kafe
-  static const Color primaryBrown = Color(0xFF4A3319);     // Tombol Pesan Sekarang & Barista Note
-  static const Color accentOrange = Color(0xFFB84A0F);     // Badge keranjang, ikon kopi, chip aktif
+  static const Color primaryBrown = Color(0xFF7B3F00);     // Tombol Pesan Sekarang & Barista Note
+  static const Color accentOrange = Color(0xFF7B3F00);     // Badge keranjang, ikon kopi, chip aktif
 
   // Warna Latar & Aksen Lembut
   static const Color softCream = Color(0xFFFDECD0);        // Banner estimasi waktu, tag menu
