@@ -1,3 +1,5 @@
+import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/login_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -723,13 +725,8 @@ class _ProfilePagesState extends State<ProfilePages> {
   Widget _buildLogoutButton(BuildContext context, CoffeeNotifier notifier) {
     return InkWell(
       onTap: () {
-        notifier.loadSession(
-          initialToken: null,
-          initialUserId: null,
-          initialUsername: null,
-          initialMember: null,
-        );
-        Navigator.pop(context);
+        UserInfo().logout();
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginPages(notifier: notifier,username: '', token: '', userId: '', member: '',)));
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
