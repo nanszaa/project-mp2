@@ -9,6 +9,7 @@ import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.da
 import 'package:coffee_shop/features/coffee_order/domain/entities/order.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/payment.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/table_number.dart';
+import 'package:coffee_shop/features/coffee_order/application/services/register_service.dart';
 
 class CoffeeNotifier extends ChangeNotifier {
   // INIT VARIABLE
@@ -222,4 +223,29 @@ class CoffeeNotifier extends ChangeNotifier {
       return false;
     }
   }
+
+ Future<bool> register({
+  required String name,
+  required String email,
+  required String password,
+  required String phone,
+}) async {
+  try {
+    final result = await RegisterService().registerUser(
+      name: name,
+      email: email,
+      password: password,
+      phone: phone,
+    );
+
+    // Jika result tidak null, berarti API sukses mengembalikan data
+    if (result != null) {
+      return true;
+    }
+    return false;
+  } catch (e) {
+    print('Notifier Register Error: $e');
+    return false;
+  }
+}
 }
