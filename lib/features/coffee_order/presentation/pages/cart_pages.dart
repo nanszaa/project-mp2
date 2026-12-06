@@ -130,7 +130,14 @@ class _CartPagesState extends State<CartPages> {
                     const SizedBox(height: 16),
                     _voucherSelector(notifier),
                     const SizedBox(height: 16),
-                    _buildPaymentSummary(subtotal, totalBayar, totalMenuCount, notifier),
+                    _buildPaymentSummary(
+                      subtotal,
+                      totalBayar,
+                      totalMenuCount,
+                      notifier,
+                    ),
+                    const SizedBox(height: 16),
+                    _paymentMethodSelector(notifier),
                     const SizedBox(height: 16),
                     _buildEstTimeBanner(),
                     const SizedBox(height: 16),
@@ -549,11 +556,102 @@ class _CartPagesState extends State<CartPages> {
     );
   }
 
+  Widget _paymentMethodSelector(CoffeeNotifier notifier) {
+    final List<String> methods = notifier.paymentMethods;
+    final String? currentMethod =
+        methods.contains(notifier.selectedPaymentMethod)
+        ? notifier.selectedPaymentMethod
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.05),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Metode Pembayaran',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: currentMethod,
+            isExpanded: true,
+            decoration: InputDecoration(
+              hintText: 'Pilih metode pembayaran...',
+              hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+              filled: true,
+              fillColor: const Color(0xFFF9F9F9),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            items: methods
+                .map(
+                  (method) => DropdownMenuItem<String?>(
+                    value: method,
+                    child: Row(
+                      children: [
+                        Icon(
+                          _paymentIcon(method),
+                          size: 16,
+                          color: const Color(0xFF4A3319),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          method,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (method) {
+              notifier.selectPaymentMethod(method);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _paymentIcon(String method) {
+    switch (method) {
+      case 'GoPay':
+      case 'DANA':
+        return Icons.account_balance_wallet_outlined;
+      case 'Bank Transfer':
+        return Icons.account_balance_outlined;
+      case 'QRIS':
+        return Icons.qr_code_2;
+      default:
+        return Icons.payments_outlined;
+    }
+  }
+
   Widget _buildPaymentSummary(
     double subtotal,
     double totalBayar,
     int totalCount,
-    CoffeeNotifier notifier
+    CoffeeNotifier notifier,
   ) {
     final double discount = notifier.voucherDiscount;
 

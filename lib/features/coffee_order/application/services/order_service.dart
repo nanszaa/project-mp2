@@ -82,7 +82,8 @@ class OrderService {
               ? parsed.orderStatus
               : order.orderStatus,
           notes: parsed.notes.isNotEmpty ? parsed.notes : order.notes,
-          payment: parsed.payment ?? order.payment,
+          metode: parsed.metode.isNotEmpty ? parsed.metode : order.metode,
+          timestamp: parsed.timestamp
         );
       }
     }
@@ -96,7 +97,8 @@ class OrderService {
       totalPrice: order.totalPrice,
       orderStatus: order.orderStatus,
       notes: order.notes,
-      payment: order.payment,
+      metode: order.metode,
+      timestamp: order.timestamp,
     );
   }
 }

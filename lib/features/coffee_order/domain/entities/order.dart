@@ -9,7 +9,8 @@ class Order {
   final double totalPrice;
   final String orderStatus;
   final String notes;
-  final Payment? payment;
+  final String metode;
+  final DateTime timestamp;
 
   Order({
     this.id,
@@ -19,8 +20,20 @@ class Order {
     required this.totalPrice,
     required this.orderStatus,
     this.notes = '',
-    this.payment,
+    required this.metode,
+    required this.timestamp
   });
+
+  static DateTime _parseDateTime(dynamic value) {
+    if (value is DateTime) return value;
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value.trim()) ?? DateTime.now();
+    }
+    if (value is int) {
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
+    return DateTime.now();
+  }
 
   factory Order.fromMap(Map<String, dynamic> map) {
     return Order(
@@ -36,10 +49,8 @@ class Order {
       totalPrice: (map["total_price"] as num?)?.toDouble() ?? 0.0,
       orderStatus: map["order_status"]?.toString() ?? '',
       notes: map["notes"]?.toString() ?? '',
-      // Konversi payment jika ada
-      payment: map["payment"] != null && map["payment"] is Map<String, dynamic>
-          ? Payment.fromMap(map["payment"] as Map<String, dynamic>)
-          : null,
+      metode: map["metode"]?.toString() ?? '',
+      timestamp: _parseDateTime(map["timestamp"]),
     );
   }
 
@@ -54,7 +65,8 @@ class Order {
     'total_price': totalPrice,
     'order_status': orderStatus,
     'notes': notes,
-    'payment': payment?.toMap(),
+    'metode': metode,
+    'timestamp': timestamp.toIso8601String(),
   };
 
   Map<String, dynamic> toJson() => toMap();

@@ -32,6 +32,16 @@ class CoffeeNotifier extends ChangeNotifier {
   Payment? currentPayment;
   Voucher? selectedVoucher;
 
+  final List<String> paymentMethods = const [
+    'GoPay',
+    'DANA',
+    'Bank Transfer',
+    'QRIS',
+    'Tunai di Kasir',
+  ];
+
+  String? selectedPaymentMethod = 'GoPay';
+
   // Helper untuk mendapatkan nomor meja aktif di UI
   String get tableNumber => activeTable?.tableNumber ?? '';
   double get totalPrice => cart.fold(0, (sum, item) => sum + item.price);
@@ -66,6 +76,12 @@ class CoffeeNotifier extends ChangeNotifier {
 
   void selectVoucher(Voucher? voucher) {
     selectedVoucher = voucher;
+    notifyListeners();
+  }
+
+  void selectPaymentMethod(String? method) {
+    if (method != null && !paymentMethods.contains(method)) return;
+    selectedPaymentMethod = method;
     notifyListeners();
   }
 
@@ -204,6 +220,8 @@ class CoffeeNotifier extends ChangeNotifier {
         totalPrice: payableAmount,
         orderStatus: 'Pending',
         notes: notes,
+        metode: selectedPaymentMethod ?? '-',
+        timestamp: DateTime.now(),
       );
 
       final Order createdOrder = await OrderService().create(order);
@@ -232,7 +250,10 @@ class CoffeeNotifier extends ChangeNotifier {
             ? createdOrder.orderStatus
             : order.orderStatus,
         notes: createdOrder.notes.isNotEmpty ? createdOrder.notes : order.notes,
-        payment: createdOrder.payment ?? order.payment,
+        metode: createdOrder.metode.isNotEmpty
+            ? createdOrder.metode
+            : order.metode,
+        timestamp: createdOrder.timestamp,
       );
 
       debugPrint(
