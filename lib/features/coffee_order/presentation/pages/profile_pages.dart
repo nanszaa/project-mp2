@@ -47,6 +47,7 @@ class _ProfilePagesState extends State<ProfilePages> {
           listenable: notifier,
           builder: (context, _) {
             final isLoggedIn = notifier.token != null;
+            final isMember = notifier.isMember;
             final displayName = notifier.username ?? 'Tamu Kohi';
             final activeTable = notifier.activeTable;
 
@@ -60,19 +61,16 @@ class _ProfilePagesState extends State<ProfilePages> {
                   const SizedBox(height: 16),
 
                   // 2. User Profile Card Info
-                  _buildUserProfileHeader(displayName, isLoggedIn, activeTable),
-                  const SizedBox(height: 16),
-
-                  // 3. Kohi Fellowship Membership Card
-                  _buildMembershipCard(context, isLoggedIn, notifier),
+                  _buildUserProfileHeader(
+                    displayName,
+                    isLoggedIn,
+                    activeTable,
+                    isMember,
+                  ),
                   const SizedBox(height: 16),
 
                   // 4. Three Shortcut Cards (Riwayat, Voucher, Metode Bayar)
                   _buildShortcutCards(context),
-                  const SizedBox(height: 16),
-
-                  // 5. Default Coffee Recipe Preferences
-                  _buildDefaultRecipeSection(context),
                   const SizedBox(height: 16),
 
                   // 6. Settings & Support List
@@ -82,10 +80,6 @@ class _ProfilePagesState extends State<ProfilePages> {
                   // 7. Logout Button
                   _buildLogoutButton(context, notifier),
                   const SizedBox(height: 16),
-
-                  // 8. App Version Footer
-                  _buildAppVersionFooter(),
-                  const SizedBox(height: 20),
                 ],
               ),
             );
@@ -96,12 +90,8 @@ class _ProfilePagesState extends State<ProfilePages> {
   }
 
   Widget _buildTopBar(BuildContext context, dynamic activeTable) {
-    final tableText = activeTable != null
-        ? 'Meja ${activeTable.tableNumber} • Dine-in'
-        : 'Belum Scan Meja';
-
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Row(
           children: [
@@ -121,7 +111,7 @@ class _ProfilePagesState extends State<ProfilePages> {
             ),
             const SizedBox(width: 8),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Text(
                   'Kohi',
@@ -131,43 +121,7 @@ class _ProfilePagesState extends State<ProfilePages> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                Text(
-                  tableText,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
               ],
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.circleButtonBg,
-              ),
-              child: const Icon(
-                Icons.search,
-                size: 20,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.circleButtonBg,
-              ),
-              child: const Icon(
-                Icons.notifications_none,
-                size: 20,
-                color: AppColors.textPrimary,
-              ),
             ),
           ],
         ),
@@ -176,7 +130,11 @@ class _ProfilePagesState extends State<ProfilePages> {
   }
 
   Widget _buildUserProfileHeader(
-      String username, bool isLoggedIn, dynamic activeTable) {
+    String username,
+    bool isLoggedIn,
+    dynamic activeTable,
+    bool isMember,
+  ) {
     return Row(
       children: [
         Container(
@@ -204,7 +162,7 @@ class _ProfilePagesState extends State<ProfilePages> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  if (isLoggedIn)
+                  if (isLoggedIn && isMember)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -215,7 +173,7 @@ class _ProfilePagesState extends State<ProfilePages> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'Gold',
+                        'Member',
                         style: TextStyle(
                           color: AppColors.primaryBrown,
                           fontSize: 10,
@@ -264,170 +222,19 @@ class _ProfilePagesState extends State<ProfilePages> {
             ],
           ),
         ),
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.circleButtonBg,
-          ),
-          child: const Icon(
-            Icons.edit_outlined,
-            size: 18,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        // Container(
+        //   padding: const EdgeInsets.all(8),
+        //   decoration: const BoxDecoration(
+        //     shape: BoxShape.circle,
+        //     color: AppColors.circleButtonBg,
+        //   ),
+        //   child: const Icon(
+        //     Icons.edit_outlined,
+        //     size: 18,
+        //     color: AppColors.textPrimary,
+        //   ),
+        // ),
       ],
-    );
-  }
-
-  Widget _buildMembershipCard(
-      BuildContext context, bool isLoggedIn, CoffeeNotifier notifier) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.primaryBrown,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'KOHI FELLOWSHIP',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Kohi Gold Member',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              Icon(Icons.card_membership, color: Colors.white30, size: 36),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Total Saldo Poin',
-            style: TextStyle(color: Colors.white70, fontSize: 11),
-          ),
-          const SizedBox(height: 2),
-          const Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '350',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(width: 4),
-              Text(
-                'Kohi Pts',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Progress ke Platinum',
-                style: TextStyle(color: Colors.white70, fontSize: 11),
-              ),
-              Text(
-                '350 / 500 Pts',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(
-            value: 350 / 500,
-            backgroundColor: Colors.white24,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.softCream),
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Tersisa 150 poin lagi untuk nikmati complimentary pour-over bulanan.',
-            style: TextStyle(color: Colors.white60, fontSize: 11),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                isLoggedIn && notifier.userId != null
-                    ? 'ID: KH-${notifier.userId}-GLD'
-                    : 'ID: KH-GUEST-GLD',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Fitur Tukar Poin belum tersedia.'),
-                    ),
-                  );
-                },
-                icon: const Icon(
-                  Icons.local_offer_outlined,
-                  size: 14,
-                  color: AppColors.primaryBrown,
-                ),
-                label: const Text(
-                  'Tukar Poin',
-                  style: TextStyle(
-                    color: AppColors.primaryBrown,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.softCream,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -448,14 +255,6 @@ class _ProfilePagesState extends State<ProfilePages> {
             'Voucher Saya',
             '3 Aktif',
             hasBadge: true,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _shortcutItem(
-            Icons.account_balance_wallet_outlined,
-            'Metode Bayar',
-            'QRIS / GoPay',
           ),
         ),
       ],
@@ -529,93 +328,6 @@ class _ProfilePagesState extends State<ProfilePages> {
     );
   }
 
-  Widget _buildDefaultRecipeSection(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Row(
-                children: [
-                  Icon(Icons.tune, size: 16, color: AppColors.textPrimary),
-                  SizedBox(width: 6),
-                  Text(
-                    'Racikan Default Saya',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'Atur',
-                style: TextStyle(
-                  color: AppColors.primaryBrown,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Kohi Barista akan otomatis merekomendasikan takaran favoritmu saat order:',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              _recipeChip('☕ Oat Milk (Oatside)'),
-              _recipeChip('💧 Less Sugar (50%)'),
-              _recipeChip('❄️ Normal Ice'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _recipeChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 11,
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
-
   Widget _buildSettingsSection(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -680,36 +392,39 @@ class _ProfilePagesState extends State<ProfilePages> {
   }) {
     return Column(
       children: [
-        ListTile(
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceBg,
-              borderRadius: BorderRadius.circular(10),
+        Material(
+          color: Colors.transparent,
+          child: ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.textPrimary),
             ),
-            child: Icon(icon, size: 18, color: AppColors.textPrimary),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-              color: AppColors.textPrimary,
+            title: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
             ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11,
+            subtitle: Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
             ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: AppColors.textHint,
+            ),
+            onTap: () {},
           ),
-          trailing: const Icon(
-            Icons.arrow_forward_ios,
-            size: 14,
-            color: AppColors.textHint,
-          ),
-          onTap: () {},
         ),
         if (showDivider)
           const Divider(
@@ -726,7 +441,18 @@ class _ProfilePagesState extends State<ProfilePages> {
     return InkWell(
       onTap: () {
         UserInfo().logout();
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginPages(notifier: notifier,username: '', token: '', userId: '', member: '',)));
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LoginPages(
+              notifier: notifier,
+              username: '',
+              token: '',
+              userId: '',
+              member: '',
+            ),
+          ),
+        );
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(
@@ -752,16 +478,6 @@ class _ProfilePagesState extends State<ProfilePages> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAppVersionFooter() {
-    return const Center(
-      child: Text(
-        'Kohi Coffee App v2.4.0 (104) • Dibuat dengan cinta untuk penikmat kopi',
-        style: TextStyle(color: AppColors.textHint, fontSize: 10),
-        textAlign: TextAlign.center,
       ),
     );
   }

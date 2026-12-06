@@ -2,7 +2,7 @@ import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.da
 import 'package:coffee_shop/features/coffee_order/domain/entities/payment.dart';
 
 class Order {
-  final String id;
+  final String? id;
   final String userId;
   final String? tableId;
   final List<CoffeeItem> items;
@@ -12,7 +12,7 @@ class Order {
   final Payment? payment;
 
   Order({
-    required this.id,
+    this.id,
     required this.userId,
     this.tableId,
     required this.items,
@@ -28,7 +28,8 @@ class Order {
       userId: map["user_id"]?.toString() ?? '',
       tableId: map["table_id"]?.toString() ?? '',
       // Konversi tiap item menjadi CoffeeItem
-      items: (map["items"] as List<dynamic>?)
+      items:
+          (map["items"] as List<dynamic>?)
               ?.map((item) => CoffeeItem.fromMap(item as Map<String, dynamic>))
               .toList() ??
           [],
@@ -45,9 +46,10 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) => Order.fromMap(json);
 
   Map<String, dynamic> toMap() => {
-    'id': id,
+    if (id != null && id!.trim().isNotEmpty) 'id': id!.trim(),
     'user_id': userId,
-    'table_id': tableId ?? '',
+    if (tableId != null && tableId!.trim().isNotEmpty)
+      'table_id': tableId!.trim(),
     'items': items.map((item) => item.toMap()).toList(),
     'total_price': totalPrice,
     'order_status': orderStatus,

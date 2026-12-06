@@ -34,14 +34,17 @@ class _HomePagesState extends State<HomePages> {
   @override
   void initState() {
     super.initState();
-    widget.notifier.loadSession(
-      initialToken: widget.token,
-      initialUserId: widget.userId,
-      initialUsername: widget.username,
-      initialMember: widget.member,
-    );
-    widget.notifier.loadMenu();
-    widget.notifier.loadVouchers();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.notifier.loadSession(
+        initialToken: widget.token,
+        initialUserId: widget.userId,
+        initialUsername: widget.username,
+        initialMember: widget.member,
+      );
+      widget.notifier.loadMenu();
+      widget.notifier.loadVouchers();
+    });
   }
 
   void _onScanQrPressed() {
@@ -110,47 +113,15 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildTopHeader(String? token, String? username) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        const Row(
-          children: [
-            Icon(Icons.coffee, color: AppColors.primaryBrown, size: 16),
-            SizedBox(width: 8),
-            Text(
-              'KopiKita',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryBrown,
-              ),
-            ),
-          ],
-        ),
-        TextButton.icon(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ProfilePages(
-                  notifier: widget.notifier,
-                  token: token,
-                  userId: widget.notifier.userId,
-                  username: username,
-                  member: widget.notifier.member,
-                ),
-              ),
-            );
-          },
-          label: Text(
-            token != null ? (username ?? 'Member') : 'Login',
-            style: const TextStyle(
-              color: AppColors.primaryBrown,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          icon: Icon(
-            token != null ? Icons.person : Icons.login,
-            size: 16,
+        Icon(Icons.coffee, color: AppColors.primaryBrown, size: 16),
+        SizedBox(width: 8),
+        Text(
+          'Kohi',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
             color: AppColors.primaryBrown,
           ),
         ),
@@ -184,10 +155,7 @@ class _HomePagesState extends State<HomePages> {
               const SizedBox(height: 2),
               const Text(
                 'Scan QR di meja untuk pesan & diantar langsung.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -251,10 +219,7 @@ class _HomePagesState extends State<HomePages> {
             notifier.token != null
                 ? 'Arahkan kamera ke QR code pada meja kosong, pilih menu, lalu bayar.'
                 : 'Login dulu ke aplikasi, lalu scan QR meja agar pesanan langsung diantar ke mejamu.',
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 10),
           ElevatedButton.icon(
@@ -383,10 +348,7 @@ class _HomePagesState extends State<HomePages> {
         previewMenus.isEmpty
             ? const Text(
                 'Belum ada menu tersedia.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textHint,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.textHint),
               )
             : SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -442,10 +404,7 @@ class _HomePagesState extends State<HomePages> {
                     width: double.infinity,
                     height: double.infinity,
                     color: AppColors.imagePlaceholder,
-                    child: const Icon(
-                      Icons.coffee,
-                      color: AppColors.textHint,
-                    ),
+                    child: const Icon(Icons.coffee, color: AppColors.textHint),
                   ),
           ),
           Container(
@@ -508,10 +467,7 @@ class _HomePagesState extends State<HomePages> {
         notifier.activeTable != null
             ? 'Setelah pembayaran berhasil, barista menyiapkan pesanan dan waiter/kasir akan mengantarnya ke Meja ${notifier.activeTable!.tableNumber}.'
             : 'Pesanan QR akan langsung diantar waiter/kasir ke meja setelah selesai dibuat. Butuh bantuan? Hubungi kasir atau waiter.',
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.textSecondary,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         textAlign: TextAlign.center,
       ),
     );
@@ -528,6 +484,21 @@ class _HomePagesState extends State<HomePages> {
           _onScanQrPressed();
           return;
         }
+        if (index == 2) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProfilePages(
+                notifier: widget.notifier,
+                token: widget.token,
+                userId: widget.userId,
+                username: widget.username,
+                member: widget.member,
+              ),
+            ),
+          );
+          return;
+        }
         setState(() {
           _selectedNavIndex = index;
         });
@@ -538,10 +509,7 @@ class _HomePagesState extends State<HomePages> {
           icon: Icon(Icons.qr_code_scanner),
           label: 'Scan QR',
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.receipt_long),
-          label: 'Pesanan',
-        ),
+        BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Profile'),
       ],
     );
   }

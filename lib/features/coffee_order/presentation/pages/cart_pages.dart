@@ -1,5 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/success_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
 
@@ -707,49 +707,16 @@ class _CartPagesState extends State<CartPages> {
 
               if (success) {
                 _baristaNotesController.clear();
-                showDialog(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (ctx) => AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SuccessPages(
+                      notifier: widget.notifier,
+                      token: widget.token,
+                      userId: widget.userId,
+                      username: widget.username,
+                      member: widget.member,
                     ),
-                    title: const Row(
-                      children: [
-                        Icon(Icons.check_circle, color: Color(0xFFB84A0F)),
-                        SizedBox(width: 8),
-                        Text('Pesanan Berhasil Dibuat!'),
-                      ],
-                    ),
-                    content: Text(
-                      'Pesananmu berhasil dibuat dan tercatat di sistem.\nTotal: ${formatRupiah(totalBayar)}\n\nCatatan: ${notes.isEmpty ? "-" : notes}\n\nSilakan menunggu di meja, pesananmu sedang disiapkan.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(ctx); // Tutup pop-up
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => HomePages(
-                                notifier: notifier,
-                                token: widget.token,
-                                userId: widget.userId,
-                                username: widget.username,
-                                member: widget.member,
-                              ),
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          'Kembali ke Beranda',
-                          style: TextStyle(
-                            color: Color(0xFF4A3319),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 );
               } else {

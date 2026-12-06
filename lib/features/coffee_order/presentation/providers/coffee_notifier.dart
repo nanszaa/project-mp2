@@ -198,7 +198,6 @@ class CoffeeNotifier extends ChangeNotifier {
       final double payableAmount = finalPrice;
 
       final Order order = Order(
-        id: 'ORD-${DateTime.now().millisecondsSinceEpoch}',
         userId: userId,
         tableId: activeTable?.id,
         items: List.from(cart),
@@ -207,7 +206,39 @@ class CoffeeNotifier extends ChangeNotifier {
         notes: notes,
       );
 
-      await OrderService().create(order);
+      final Order createdOrder = await OrderService().create(order);
+
+      debugPrint('=== [CHECKOUT DEBUG] ===');
+      debugPrint('Dikirim (toMap): ${order.toMap()}');
+      debugPrint('Respons createdOrder.id: ${createdOrder.id}');
+      debugPrint(
+        'Respons createdOrder.items count: ${createdOrder.items.length}',
+      );
+      debugPrint('Respons createdOrder.toMap(): ${createdOrder.toMap()}');
+
+      currentOrder = Order(
+        id: (createdOrder.id != null && createdOrder.id!.isNotEmpty)
+            ? createdOrder.id
+            : null, // jangan di-fallback ke '214'
+        userId: createdOrder.userId.isNotEmpty
+            ? createdOrder.userId
+            : order.userId,
+        tableId: createdOrder.tableId ?? order.tableId,
+        items: createdOrder.items.isNotEmpty ? createdOrder.items : order.items,
+        totalPrice: createdOrder.totalPrice > 0
+            ? createdOrder.totalPrice
+            : order.totalPrice,
+        orderStatus: createdOrder.orderStatus.isNotEmpty
+            ? createdOrder.orderStatus
+            : order.orderStatus,
+        notes: createdOrder.notes.isNotEmpty ? createdOrder.notes : order.notes,
+        payment: createdOrder.payment ?? order.payment,
+      );
+
+      debugPrint(
+        'currentOrder tersimpan -> id: ${currentOrder?.id}, total: ${currentOrder?.totalPrice}, items: ${currentOrder?.items.map((e) => e.name).toList()}',
+      );
+      debugPrint('========================');
 
       // Bersihkan keranjang saat order sudah tercatat
       cart.clear();
@@ -224,28 +255,28 @@ class CoffeeNotifier extends ChangeNotifier {
     }
   }
 
- Future<bool> register({
-  required String name,
-  required String email,
-  required String password,
-  required String phone,
-}) async {
-  try {
-    final result = await RegisterService().registerUser(
-      name: name,
-      email: email,
-      password: password,
-      phone: phone,
-    );
+  Future<bool> register({
+    required String name,
+    required String email,
+    required String password,
+    required String phone,
+  }) async {
+    try {
+      final result = await RegisterService().registerUser(
+        name: name,
+        email: email,
+        password: password,
+        phone: phone,
+      );
 
-    // Jika result tidak null, berarti API sukses mengembalikan data
-    if (result != null) {
-      return true;
+      // Jika result tidak null, berarti API sukses mengembalikan data
+      if (result != null) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print('Notifier Register Error: $e');
+      return false;
     }
-    return false;
-  } catch (e) {
-    print('Notifier Register Error: $e');
-    return false;
   }
-}
 }
