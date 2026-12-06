@@ -1,5 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
 import 'package:flutter/material.dart';
 
 class RegisterPages extends StatefulWidget {
@@ -23,7 +23,6 @@ class RegisterPages extends StatefulWidget {
 }
 
 class _RegisterPagesState extends State<RegisterPages> {
-  // Controller untuk menangkap teks input form
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -31,6 +30,12 @@ class _RegisterPagesState extends State<RegisterPages> {
 
   bool _isLoading = false;
   bool _obscurePassword = true;
+
+  // Palet Warna Sesuai Referensi
+  static const Color primaryBrown = Color(0xFF6F4523);
+  static const Color textDark = Color(0xFF1E1B18);
+  static const Color textMuted = Color(0xFF756E68);
+  static const Color borderLight = Color(0xFFD5CFC7);
 
   @override
   void dispose() {
@@ -41,7 +46,6 @@ class _RegisterPagesState extends State<RegisterPages> {
     super.dispose();
   }
 
-  // Fungsi untuk memproses registrasi
   Future<void> _handleRegister() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
@@ -55,11 +59,8 @@ class _RegisterPagesState extends State<RegisterPages> {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
-    // Panggil fungsi register dari notifier
     final bool isSuccess = await widget.notifier.register(
       name: name,
       email: email,
@@ -68,24 +69,20 @@ class _RegisterPagesState extends State<RegisterPages> {
     );
 
     if (!mounted) return;
-
-    setState(() {
-      _isLoading = false;
-    });
+    setState(() => _isLoading = false);
 
     if (isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Registrasi berhasil! Silakan login.'),
+          content: Text('Registrasi berhasil! Silakan masuk.'),
           backgroundColor: Colors.green,
         ),
       );
-      // Kembali ke halaman sebelumnya (Login/Home)
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Registrasi gagal. Periksa kembali data Anda.'),
+          content: Text('Registrasi gagal. Email mungkin sudah terdaftar.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -94,322 +91,216 @@ class _RegisterPagesState extends State<RegisterPages> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surfaceBg,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.circleButtonBg,
+    return AuthBackground(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Header Brand (Logo bulat titik + Nama Brand)
+            Row(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
+                    border: Border.all(color: primaryBrown, width: 2.2),
                   ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back,
-                      size: 18,
-                      color: AppColors.textPrimary,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // 1. Logo & Badge Atas
-              Stack(
-                alignment: Alignment.bottomRight,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: const BoxDecoration(
-                      color: AppColors.softCream,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.restaurant,
-                      color: AppColors.accentOrange,
-                      size: 36,
+                  child: Center(
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: primaryBrown,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.surfaceWhite,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.table_bar,
-                      size: 16,
-                      color: AppColors.textPrimary,
-                    ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Kohi',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: primaryBrown,
+                    letterSpacing: -0.3,
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 44),
 
-              // Judul & Subjudul
-              const Text(
-                'Kohi',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+            // 2. Headline & Subheadline
+            const Text(
+              'Join Kohi,\nskip the wait.',
+              style: TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                color: textDark,
+                height: 1.15,
+                letterSpacing: -0.5,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Create an account to order ahead and customize your brew.',
+              style: TextStyle(
+                fontSize: 13.5,
+                color: textMuted,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 32),
+
+            // 3. Form Input Fields
+            _buildInputLabel('Full Name'),
+            _buildTextField(
+              controller: _nameController,
+              hintText: 'Peri',
+            ),
+            const SizedBox(height: 18),
+
+            _buildInputLabel('Email'),
+            _buildTextField(
+              controller: _emailController,
+              hintText: 'you@email.com',
+              keyboardType: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 18),
+
+            _buildInputLabel('Phone Number'),
+            _buildTextField(
+              controller: _phoneController,
+              hintText: '08123456789',
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: 18),
+
+            _buildInputLabel('Password'),
+            _buildTextField(
+              controller: _passwordController,
+              hintText: 'Create a password',
+              obscureText: _obscurePassword,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: textMuted,
+                  size: 20,
+                ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+              ),
+            ),
+            const SizedBox(height: 32),
+
+            // 4. Tombol Utama (Pill Shape Cokelat Tua)
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _isLoading ? null : _handleRegister,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryBrown,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: const StadiumBorder(),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.2,
+                        ),
+                      )
+                    : const Text(
+                        'Create account',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 36),
+
+            // 5. Footer Navigasi ke Login
+            Center(
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: RichText(
+                  text: const TextSpan(
+                    text: 'Already have an account? ',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: textMuted,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: 'Sign in',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: primaryBrown,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Dine-in made effortless. Create an account to start ordering.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
 
-              // 2. Kotak Form Putih (Card)
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceWhite,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Nama Field
-                    const Text(
-                      'Nama',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _nameController,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(
-                          Icons.person_outline,
-                          color: AppColors.textHint,
-                          size: 20,
-                        ),
-                        hintText: 'Peri',
-                        hintStyle: const TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.surfaceBg,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+  Widget _buildInputLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: textDark,
+        ),
+      ),
+    );
+  }
 
-                    // Email Address Field
-                    const Text(
-                      'Email Address',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(
-                          Icons.alternate_email,
-                          color: AppColors.textHint,
-                          size: 20,
-                        ),
-                        hintText: 'patron@gusteau.com',
-                        hintStyle: const TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.surfaceBg,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Password Field
-                    const Text(
-                      'Password',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(
-                          Icons.lock_outline,
-                          color: AppColors.textHint,
-                          size: 20,
-                        ),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            color: AppColors.textHint,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
-                        ),
-                        hintText: 'Masukkan password',
-                        hintStyle: const TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.surfaceBg,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Nomor Telepon Field
-                    const Text(
-                      'Nomor Telepon',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(
-                          Icons.phone_outlined,
-                          color: AppColors.textHint,
-                          size: 20,
-                        ),
-                        hintText: 'Masukkan nomor telepon',
-                        hintStyle: const TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.surfaceBg,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Tombol Create an Account
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _isLoading ? null : _handleRegister,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accentOrange,
-                          foregroundColor: AppColors.surfaceWhite,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text(
-                                'Create an Account',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hintText,
+    bool obscureText = false,
+    TextInputType? keyboardType,
+    Widget? suffixIcon,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      style: const TextStyle(fontSize: 14.5, color: textDark),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: const TextStyle(color: Color(0xFF9E9790), fontSize: 14),
+        filled: true,
+        fillColor: Colors.white,
+        suffixIcon: suffixIcon,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: borderLight, width: 1.1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: primaryBrown, width: 1.5),
         ),
       ),
     );
