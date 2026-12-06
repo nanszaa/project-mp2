@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
 
 class RegisterPages extends StatefulWidget {
@@ -97,39 +98,10 @@ class _RegisterPagesState extends State<RegisterPages> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Header Brand (Logo bulat titik + Nama Brand)
-            Row(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: primaryBrown, width: 2.2),
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: primaryBrown,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Kohi',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: primaryBrown,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ],
-            ),
+            // 1. Header Brand Logo
+          Padding(padding: const EdgeInsets.only(bottom: 24.0),
+            child: const KohiLogo(size : 26, showSubtitle: true,),
+          ),
             const SizedBox(height: 44),
 
             // 2. Headline & Subheadline

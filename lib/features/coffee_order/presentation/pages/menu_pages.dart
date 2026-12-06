@@ -1,4 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/Menu_Item.dart';
@@ -99,9 +100,6 @@ class _MenuScreenState extends State<MenuScreen> {
           },
         ),
       ),
-      // Jika halaman ini memakai bottomNavigationBar, letakkan di sini.
-      // `body` otomatis berhenti tepat di atas bottomNavigationBar.
-      // bottomNavigationBar: _buildBottomNavBar(...),
     );
   }
 
@@ -126,29 +124,15 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.brown[50],
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.coffee,
-                color: Color(0xFFB84A0F),
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 8),
+            // Menggunakan KohiLogo dengan ukuran yang pas untuk header
+            const KohiLogo(size: 25, showSubtitle: true),
+            const SizedBox(width: 6),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kohi',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
-                Text(
                   tableSubtitle,
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
             ),

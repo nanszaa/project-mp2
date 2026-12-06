@@ -3,6 +3,7 @@ import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.
 import 'package:coffee_shop/features/coffee_order/presentation/pages/register_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
 
 class LoginPages extends StatefulWidget {
@@ -112,37 +113,9 @@ class _LoginPagesState extends State<LoginPages> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Logo Brand (Lingkaran bersarang & Teks Kohi/Kopi Kita)
-            Row(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: primaryBrown, width: 2.2),
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: primaryBrown,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Kohi',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: primaryBrown,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24.0),
+              child: const KohiLogo(size: 26, showSubtitle: true,),
             ),
             const SizedBox(height: 48),
 
@@ -315,29 +288,29 @@ class _LoginPagesState extends State<LoginPages> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Forgot Password Option
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        // Fitur opsional pemulihan sandi
-                      },
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        'Forgot password?',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: textMuted,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
+                  // // Forgot Password Option
+                  // Align(
+                  //   alignment: Alignment.centerRight,
+                  //   child: TextButton(
+                  //     onPressed: () {
+                  //       // Fitur opsional pemulihan sandi
+                  //     },
+                  //     style: TextButton.styleFrom(
+                  //       padding: EdgeInsets.zero,
+                  //       minimumSize: Size.zero,
+                  //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  //     ),
+                  //     child: const Text(
+                  //       'Forgot password?',
+                  //       style: TextStyle(
+                  //         fontSize: 13,
+                  //         fontWeight: FontWeight.w600,
+                  //         color: textMuted,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 32),
 
                   // 4. Tombol Sign In (Stadium Border Cokelat Tua)
                   SizedBox(
