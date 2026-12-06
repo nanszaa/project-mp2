@@ -9,8 +9,7 @@
 
   <!-- Badges -->
   <p>
-    <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android-4A2C2A?style=for-the-badge&logo=apple&logoColor=white" alt="Platform" />
-    <img src="https://img.shields.io/badge/Design-UI%2FUX%20Only-8C6239?style=for-the-badge&logo=figma&logoColor=white" alt="UI/UX Design" />
+    <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android-4A2C2A?style=for-the-badge&logo=android&logoColor=white" alt="Platform" />
     <img src="https://img.shields.io/badge/Status-Completed-D4C4B7?style=for-the-badge" alt="Status" />
   </p>
 
