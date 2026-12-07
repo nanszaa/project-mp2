@@ -1,3 +1,4 @@
+
 import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/profile_detail_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/login_pages.dart';
@@ -27,14 +28,17 @@ class ProfilePages extends StatefulWidget {
 }
 
 class _ProfilePagesState extends State<ProfilePages> {
-  // Data profil yang dikirim balik dari halaman Detail Profil.
   String _email = '';
   String _phone = '';
 
   @override
   void initState() {
     super.initState();
-    widget.notifier.loadSession(
+    _loadSession();
+  }
+
+  Future<void> _loadSession() async {
+    await widget.notifier.loadSession(
       initialToken: widget.token,
       initialUserId: widget.userId,
       initialUsername: widget.username,
@@ -42,8 +46,9 @@ class _ProfilePagesState extends State<ProfilePages> {
     );
   }
 
-  String _fallbackEmail(String username) =>
-      '${username.toLowerCase().replaceAll(' ', '')}@email.com';
+  String _fallbackEmail(String username) {
+    return '${username.toLowerCase().replaceAll(' ', '')}@email.com';
+  }
 
   Future<void> _openDetail() async {
     final notifier = widget.notifier;
@@ -55,9 +60,11 @@ class _ProfilePagesState extends State<ProfilePages> {
       MaterialPageRoute(
         builder: (_) => ProfileDetailPages(
           username: username,
-          email: _email.isNotEmpty ? _email : _fallbackEmail(username),
+          email: _email.isNotEmpty
+              ? _email
+              : _fallbackEmail(username),
           phone: _phone,
-          isLoggedIn: notifier.token != null,
+          isLoggedIn: notifier.token?.trim().isNotEmpty == true,
           isMember: notifier.isMember,
           tableStatus: table != null
               ? 'Terkoneksi Meja ${table.tableNumber} • Dine-in'
@@ -66,15 +73,45 @@ class _ProfilePagesState extends State<ProfilePages> {
       ),
     );
 
-    if (result != null && mounted) {
+    if (!mounted) return;
+
+    if (result != null) {
       setState(() {
         _email = result['email']?.toString() ?? _email;
         _phone = result['phone']?.toString() ?? _phone;
       });
     }
 
-    // Muat ulang nama dari penyimpanan lokal agar semua halaman ikut berubah.
     await notifier.loadSession();
+  }
+
+  Future<void> _handleLogout() async {
+    try {
+      await UserInfo().logout();
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => LoginPages(
+            notifier: widget.notifier,
+            username: '',
+            token: '',
+            userId: '',
+            member: '',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal logout: $e'),
+        ),
+      );
+    }
   }
 
   @override
@@ -87,7 +124,9 @@ class _ProfilePagesState extends State<ProfilePages> {
         child: ListenableBuilder(
           listenable: notifier,
           builder: (context, _) {
-            final isLoggedIn = notifier.token != null;
+            final isLoggedIn =
+                notifier.token?.trim().isNotEmpty == true;
+
             final isMember = notifier.isMember;
             final displayName = notifier.username ?? 'Tamu Kohi';
             final activeTable = notifier.activeTable;
@@ -97,11 +136,9 @@ class _ProfilePagesState extends State<ProfilePages> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. Top Bar / Header
                   _buildTopBar(context, activeTable),
                   const SizedBox(height: 16),
 
-                  // 2. User Profile Card Info
                   _buildUserProfileHeader(
                     context,
                     displayName,
@@ -111,15 +148,12 @@ class _ProfilePagesState extends State<ProfilePages> {
                   ),
                   const SizedBox(height: 16),
 
-                  // 4. Three Shortcut Cards (Riwayat, Voucher, Metode Bayar)
                   _buildShortcutCards(context),
                   const SizedBox(height: 16),
 
-                  // 6. Settings & Support List
                   _buildSettingsSection(context),
                   const SizedBox(height: 20),
 
-                  // 7. Logout Button
                   _buildLogoutButton(context, notifier),
                   const SizedBox(height: 16),
                 ],
@@ -187,7 +221,11 @@ class _ProfilePagesState extends State<ProfilePages> {
             shape: BoxShape.circle,
             color: AppColors.imagePlaceholder,
           ),
-          child: const Icon(Icons.person, size: 35, color: AppColors.textHint),
+          child: const Icon(
+            Icons.person,
+            size: 35,
+            color: AppColors.textHint,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -196,12 +234,15 @@ class _ProfilePagesState extends State<ProfilePages> {
             children: [
               Row(
                 children: [
-                  Text(
-                    username,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                  Flexible(
+                    child: Text(
+                      username,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -229,7 +270,9 @@ class _ProfilePagesState extends State<ProfilePages> {
               const SizedBox(height: 2),
               Text(
                 isLoggedIn
-                    ? (_email.isNotEmpty ? _email : _fallbackEmail(username))
+                    ? (_email.isNotEmpty
+                        ? _email
+                        : _fallbackEmail(username))
                     : 'Belum Login',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
@@ -243,21 +286,26 @@ class _ProfilePagesState extends State<ProfilePages> {
                     width: 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: activeTable != null ? Colors.green : Colors.orange,
+                      color: activeTable != null
+                          ? Colors.green
+                          : Colors.orange,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    activeTable != null
-                        ? 'Terkoneksi Meja ${activeTable.tableNumber} • Dine-in'
-                        : 'Belum Terhubung Meja',
-                    style: TextStyle(
-                      color: activeTable != null
-                          ? Colors.green
-                          : Colors.orange[800],
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Text(
+                      activeTable != null
+                          ? 'Terkoneksi Meja ${activeTable.tableNumber} • Dine-in'
+                          : 'Belum Terhubung Meja',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: activeTable != null
+                            ? Colors.green
+                            : Colors.orange[800],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -297,7 +345,9 @@ class _ProfilePagesState extends State<ProfilePages> {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => OrderHistoryPages(notifier: widget.notifier),
+                builder: (_) => OrderHistoryPages(
+                  notifier: widget.notifier,
+                ),
               ),
             ),
           ),
@@ -342,7 +392,11 @@ class _ProfilePagesState extends State<ProfilePages> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, size: 20, color: AppColors.primaryBrown),
+              Icon(
+                icon,
+                size: 20,
+                color: AppColors.primaryBrown,
+              ),
               if (hasBadge)
                 Container(
                   padding: const EdgeInsets.all(4),
@@ -454,7 +508,11 @@ class _ProfilePagesState extends State<ProfilePages> {
                 color: AppColors.surfaceBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 18, color: AppColors.textPrimary),
+              child: Icon(
+                icon,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
             ),
             title: Text(
               title,
@@ -490,23 +548,12 @@ class _ProfilePagesState extends State<ProfilePages> {
     );
   }
 
-  Widget _buildLogoutButton(BuildContext context, CoffeeNotifier notifier) {
+  Widget _buildLogoutButton(
+    BuildContext context,
+    CoffeeNotifier notifier,
+  ) {
     return InkWell(
-      onTap: () {
-        UserInfo().logout();
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => LoginPages(
-              notifier: notifier,
-              username: '',
-              token: '',
-              userId: '',
-              member: '',
-            ),
-          ),
-        );
-      },
+      onTap: _handleLogout,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         width: double.infinity,
@@ -519,7 +566,11 @@ class _ProfilePagesState extends State<ProfilePages> {
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.logout, size: 18, color: Colors.redAccent),
+            Icon(
+              Icons.logout,
+              size: 18,
+              color: Colors.redAccent,
+            ),
             SizedBox(width: 8),
             Text(
               'Keluar dari Akun',

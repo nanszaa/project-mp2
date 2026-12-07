@@ -1,3 +1,4 @@
+
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +28,6 @@ class MenuScreen extends StatefulWidget {
 }
 
 class _MenuScreenState extends State<MenuScreen> {
-  // Daftar filter kategori
   final List<String> _categories = [
     'Semua Menu',
     'Espresso',
@@ -41,10 +41,12 @@ class _MenuScreenState extends State<MenuScreen> {
     if (_selectedCategory == 'Semua Menu') {
       return menus;
     }
+
     return menus
         .where(
           (item) =>
-              item.category.toLowerCase() == _selectedCategory.toLowerCase(),
+              item.category.trim().toLowerCase() ==
+              _selectedCategory.trim().toLowerCase(),
         )
         .toList();
   }
@@ -90,10 +92,10 @@ class _MenuScreenState extends State<MenuScreen> {
                   ),
                   FloatingCartBar(
                     notifier: notifier,
-                    token: widget.token,
-                    userId: widget.userId,
-                    username: widget.username,
-                    member: widget.member,
+                    token: notifier.token,
+                    userId: notifier.userId,
+                    username: notifier.username,
+                    member: notifier.member,
                   ),
                 ],
               ),
@@ -115,7 +117,7 @@ class _MenuScreenState extends State<MenuScreen> {
         Row(
           children: [
             Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.surfaceBg,
                 shape: BoxShape.circle,
               ),
@@ -125,7 +127,6 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            // Menggunakan KohiLogo dengan ukuran yang pas untuk header
             const KohiLogo(size: 20, showSubtitle: true),
           ],
         ),
@@ -151,6 +152,7 @@ class _MenuScreenState extends State<MenuScreen> {
       child: Row(
         children: _categories.map((category) {
           final isSelected = category == _selectedCategory;
+
           return Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: _buildCategoryChip(category, isSelected),
@@ -170,12 +172,19 @@ class _MenuScreenState extends State<MenuScreen> {
           });
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.accentOrange : AppColors.surfaceBg,
+            color: isSelected
+                ? AppColors.accentOrange
+                : AppColors.surfaceBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? Colors.transparent : AppColors.borderSubtle,
+              color: isSelected
+                  ? Colors.transparent
+                  : AppColors.borderSubtle,
             ),
           ),
           child: Text(
@@ -201,7 +210,9 @@ class _MenuScreenState extends State<MenuScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40.0),
-          child: CircularProgressIndicator(color: AppColors.accentOrange),
+          child: CircularProgressIndicator(
+            color: AppColors.accentOrange,
+          ),
         ),
       );
     }
@@ -212,7 +223,10 @@ class _MenuScreenState extends State<MenuScreen> {
         child: Center(
           child: Text(
             'Belum ada menu di kategori ini.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
           ),
         ),
       );
@@ -222,7 +236,10 @@ class _MenuScreenState extends State<MenuScreen> {
       mainAxisSize: MainAxisSize.min,
       children: filteredMenuItems.map((item) {
         return SizedBox(
-          child: MenuItem(notifier: notifier, item: item),
+          child: MenuItem(
+            notifier: notifier,
+            item: item,
+          ),
         );
       }).toList(),
     );
