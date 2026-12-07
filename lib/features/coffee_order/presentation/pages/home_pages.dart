@@ -1,4 +1,3 @@
-
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
@@ -8,6 +7,7 @@ import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/menu_detail.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
 
@@ -34,7 +34,6 @@ class HomePages extends StatefulWidget {
 class _HomePagesState extends State<HomePages> {
   int _selectedNavIndex = 0;
 
-
   @override
   void initState() {
     super.initState();
@@ -54,13 +53,14 @@ class _HomePagesState extends State<HomePages> {
     });
   }
 
+  // Menampilkan detail menu
+  void _showDetail(BuildContext context) {}
+
   void _onScanQrPressed() {
     if (widget.notifier.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Silakan login terlebih dahulu untuk scan QR meja.',
-          ),
+          content: Text('Silakan login terlebih dahulu untuk scan QR meja.'),
         ),
       );
       return;
@@ -69,9 +69,7 @@ class _HomePagesState extends State<HomePages> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ScannerPages(
-          notifier: widget.notifier,
-        ),
+        builder: (context) => ScannerPages(notifier: widget.notifier),
       ),
     );
   }
@@ -170,12 +168,12 @@ class _HomePagesState extends State<HomePages> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: hasTable
-                ? const Color(0xFFE6F4EA)
-                : const Color(0xFFF0EAE1),
+            color: hasTable ? const Color(0xFFE6F4EA) : const Color(0xFFF0EAE1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: hasTable ? Colors.green.withValues(alpha: 0.3) : AppColors.borderSubtle,
+              color: hasTable
+                  ? Colors.green.withValues(alpha: 0.3)
+                  : AppColors.borderSubtle,
             ),
           ),
           child: Row(
@@ -283,10 +281,7 @@ class _HomePagesState extends State<HomePages> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFFF0EAE1),
                 borderRadius: BorderRadius.circular(20),
@@ -495,10 +490,7 @@ class _HomePagesState extends State<HomePages> {
                     const SizedBox(width: 5),
                     const Text(
                       'Kode:',
-                      style: TextStyle(
-                        color: Color(0xFFE5DFD5),
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: Color(0xFFE5DFD5), fontSize: 11),
                     ),
                     const SizedBox(width: 5),
                     Expanded(
@@ -570,10 +562,7 @@ class _HomePagesState extends State<HomePages> {
                 children: [
                   Text(
                     'Lihat Semua',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   SizedBox(width: 4),
                   Icon(Icons.arrow_forward, size: 15),
@@ -614,76 +603,94 @@ class _HomePagesState extends State<HomePages> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.borderSubtle, width: 1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(15),
+      child: InkWell(
+        onTap: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.white,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            child: SizedBox(
-              height: 110,
-              width: double.infinity,
-              child: item.imageUrl.isNotEmpty
-                  ? Image.network(
-                      item.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: const Color(0xFFF0EAE1),
-                          child: const Icon(Icons.coffee, color: AppColors.textHint),
-                        );
-                      },
-                    )
-                  : Container(
-                      color: const Color(0xFFF0EAE1),
-                      child: const Icon(Icons.coffee, color: AppColors.textHint),
-                    ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                          color: AppColors.textPrimary,
+            builder: (context) {
+              return MenuDetail(item: item);
+            },
+          );
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(15),
+              ),
+              child: SizedBox(
+                height: 110,
+                width: double.infinity,
+                child: item.imageUrl.isNotEmpty
+                    ? Image.network(
+                        item.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: const Color(0xFFF0EAE1),
+                            child: const Icon(
+                              Icons.coffee,
+                              color: AppColors.textHint,
+                            ),
+                          );
+                        },
+                      )
+                    : Container(
+                        color: const Color(0xFFF0EAE1),
+                        child: const Icon(
+                          Icons.coffee,
+                          color: AppColors.textHint,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Rp ${item.price}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.primaryBrown,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: QtyControls(
-                      item: item,
-                      notifier: widget.notifier,
-                    ),
-                  ),
-                ],
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Rp ${item.price}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.primaryBrown,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: QtyControls(item: item, notifier: widget.notifier),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -695,7 +702,11 @@ class _HomePagesState extends State<HomePages> {
         notifier.activeTable != null
             ? 'Pesanan akan diantar langsung oleh waiter ke Meja ${notifier.activeTable!.tableNumber}.'
             : 'Pesan dari meja via scan QR agar langsung diantar oleh waiter. Jika ada kendala, silakan hubungi waiter untuk bantuan.',
-        style: const TextStyle(fontSize: 12, color: AppColors.textHint, height: 1.4),
+        style: const TextStyle(
+          fontSize: 12,
+          color: AppColors.textHint,
+          height: 1.4,
+        ),
         textAlign: TextAlign.center,
       ),
     );
@@ -706,7 +717,9 @@ class _HomePagesState extends State<HomePages> {
   Widget _buildBottomNavBar(int currentIndex) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.borderSubtle, width: 0.8)),
+        border: Border(
+          top: BorderSide(color: AppColors.borderSubtle, width: 0.8),
+        ),
       ),
       child: BottomNavigationBar(
         backgroundColor: AppColors.surfaceWhite,
