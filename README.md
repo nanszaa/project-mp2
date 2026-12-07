@@ -1,7 +1,5 @@
 <div align="center">
 
-  <img src="https://via.placeholder.com/120x120/4A2C2A/F8F5F2?text=KOHI" alt="Kohi Logo" width="100" height="100" style="border-radius: 20px;" />
-
   # ☕ Kohi — Coffee Shop Mobile App
   
   **Aplikasi pemesanan kopi berbasis Android dengan antarmuka yang bersih, hangat, dan mudah digunakan.**
