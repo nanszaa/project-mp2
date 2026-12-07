@@ -1,9 +1,16 @@
 
 import 'package:flutter/material.dart';
+
+import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
+import 'package:coffee_shop/features/coffee_order/application/services/profile_service.dart';
+
 import 'edit_profile_pages.dart';
+import 'change_password_pages.dart';
 
 class ProfileDetailPages extends StatefulWidget {
   final String username;
+  final String email;
+  final String phone;
   final bool isLoggedIn;
   final bool isMember;
   final String tableStatus;
@@ -11,221 +18,242 @@ class ProfileDetailPages extends StatefulWidget {
   const ProfileDetailPages({
     super.key,
     required this.username,
+    required this.email,
+    required this.phone,
     required this.isLoggedIn,
     required this.isMember,
     required this.tableStatus,
   });
 
   @override
-  State<ProfileDetailPages> createState() =>
-      _ProfileDetailPagesState();
+  State<ProfileDetailPages> createState() => _ProfileDetailPagesState();
 }
 
-class _ProfileDetailPagesState
-    extends State<ProfileDetailPages> {
+class _ProfileDetailPagesState extends State<ProfileDetailPages> {
   late String username;
+  late String email;
+  late String phone;
+
+  bool isLoadingProfile = false;
 
   @override
   void initState() {
     super.initState();
+
     username = widget.username;
+    email = widget.email;
+    phone = widget.phone;
+
+    loadProfileFromKaylabs();
   }
 
-  Future<void> _openEditProfile() async {
-    final result = await Navigator.push<String>(
+  // Mengambil data profil terbaru dari Kaylabs.
+  Future<void> loadProfileFromKaylabs() async {
+    if (!mounted) return;
+
+    setState(() {
+      isLoadingProfile = true;
+    });
+
+    try {
+      final userId = await UserInfo().getUserID();
+
+      if (userId == null || userId.toString().isEmpty) {
+        return;
+      }
+
+      final profile = await ProfileService().getProfile(userId.toString());
+
+      if (profile != null && mounted) {
+        setState(() {
+          username = profile['name']?.toString() ?? username;
+          email = profile['email']?.toString() ?? email;
+
+          final phoneFromApi =
+              profile['phone_number'] ?? profile['phone'];
+
+          if (phoneFromApi != null &&
+              phoneFromApi.toString().trim().isNotEmpty) {
+            phone = phoneFromApi.toString();
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('Gagal mengambil profil dari Kaylabs: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingProfile = false;
+        });
+      }
+    }
+  }
+
+  // Data yang dikirim kembali ke halaman Profil Saya.
+  Map<String, dynamic> get profileResult {
+    return {
+      'name': username,
+      'email': email,
+      'phone': phone,
+    };
+  }
+
+  // Tombol kembali.
+  void backToProfile() {
+    Navigator.pop<Map<String, dynamic>>(
+      context,
+      profileResult,
+    );
+  }
+
+  Future<void> openEditProfile() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute(
-        builder: (context) {
-          return EditProfilePages(
-            username: username,
-          );
-        },
+        builder: (_) => EditProfilePages(
+          username: username,
+          email: email,
+          phone: phone,
+        ),
       ),
     );
 
-    if (!mounted) return;
-
-    if (result != null && result.isNotEmpty) {
+    if (result != null && mounted) {
       setState(() {
-        username = result;
+        username = result['name']?.toString() ?? username;
+        email = result['email']?.toString() ?? email;
+        phone = result['phone']?.toString() ?? phone;
       });
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F5F0),
+  Future<void> openChangePassword() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ChangePasswordPages(),
+      ),
+    );
+  }
 
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F5F0),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Detail Profil',
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
+  Widget detailItem(String title, String value, IconData icon) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          color: Colors.grey,
         ),
       ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-
-            const CircleAvatar(
-              radius: 50,
-              backgroundColor: Color(0xFFE8DED1),
-              child: Icon(
-                Icons.person,
-                size: 55,
-                color: Colors.brown,
-              ),
-            ),
-
-            const SizedBox(height: 15),
-
-            Text(
-              username,
-              style: const TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 5),
-
-            Text(
-              widget.isMember
-                  ? 'Member Kohi'
-                  : 'Pelanggan Kohi',
-              style: const TextStyle(
-                color: Colors.grey,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            _infoItem(
-              Icons.person_outline,
-              'Nama Pengguna',
-              username,
-            ),
-
-            _infoItem(
-              Icons.email_outlined,
-              'Email',
-              'Belum tersedia',
-            ),
-
-            _infoItem(
-              Icons.card_membership,
-              'Status Member',
-              widget.isMember ? 'Member' : 'Non Member',
-            ),
-
-            _infoItem(
-              Icons.table_restaurant,
-              'Meja Aktif',
-              widget.tableStatus,
-            ),
-
-            _infoItem(
-              Icons.verified_user_outlined,
-              'Status Akun',
-              widget.isLoggedIn ? 'Sudah Login' : 'Tamu',
-            ),
-
-            const SizedBox(height: 30),
-
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-
-              child: ElevatedButton.icon(
-                onPressed: _openEditProfile,
-                icon: const Icon(Icons.edit),
-                label: const Text(
-                  'Edit Profil',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.brown,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-          ],
+      subtitle: Text(
+        value.trim().isEmpty ? '-' : value,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
   }
 
-  Widget _infoItem(
-    IconData icon,
-    String title,
-    String value,
-  ) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            size: 24,
-            color: Colors.brown,
+  @override
+  Widget build(BuildContext context) {
+    return PopScope<Map<String, dynamic>>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          backToProfile();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Detail Profil'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: backToProfile,
           ),
-
-          const SizedBox(width: 15),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
+          actions: [
+            if (isLoadingProfile)
+              const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Center(
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                    ),
                   ),
                 ),
-
-                const SizedBox(height: 4),
-
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
+              ),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const SizedBox(height: 12),
+            const Center(
+              child: CircleAvatar(
+                radius: 45,
+                child: Icon(Icons.person, size: 48),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+            Center(
+              child: Text(
+                username,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Column(
+                children: [
+                  detailItem(
+                    'Nama Lengkap',
+                    username,
+                    Icons.person_outline,
+                  ),
+                  const Divider(height: 1),
+                  detailItem(
+                    'Email',
+                    email,
+                    Icons.email_outlined,
+                  ),
+                  const Divider(height: 1),
+                  detailItem(
+                    'Nomor Telepon',
+                    phone,
+                    Icons.phone_outlined,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined),
+                    title: const Text('Edit Profil'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: openEditProfile,
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: const Text('Ganti Password'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: openChangePassword,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,228 +1,201 @@
 
 import 'package:flutter/material.dart';
+import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
+import 'package:coffee_shop/features/coffee_order/application/services/profile_service.dart';
 
 class EditProfilePages extends StatefulWidget {
   final String username;
+  final String email;
+  final String phone;
 
   const EditProfilePages({
     super.key,
     required this.username,
+    required this.email,
+    required this.phone,
   });
 
   @override
-  State<EditProfilePages> createState() =>
-      _EditProfilePagesState();
+  State<EditProfilePages> createState() => _EditProfilePagesState();
 }
 
 class _EditProfilePagesState extends State<EditProfilePages> {
-  final _formKey = GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
 
-  late TextEditingController _nameController;
-  final TextEditingController _emailController =
-      TextEditingController();
-  final TextEditingController _phoneController =
-      TextEditingController();
+  late final TextEditingController nameController;
+  late final TextEditingController emailController;
+  late final TextEditingController phoneController;
+
+  bool isSaving = false;
 
   @override
   void initState() {
     super.initState();
-
-    _nameController = TextEditingController(
-      text: widget.username,
-    );
+    nameController = TextEditingController(text: widget.username);
+    emailController = TextEditingController(text: widget.email);
+    phoneController = TextEditingController(text: widget.phone);
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
     super.dispose();
   }
 
-  void _saveProfile() {
-    if (_formKey.currentState!.validate()) {
-      final newName = _nameController.text.trim();
+  Future<void> saveProfile() async {
+    if (isSaving || !formKey.currentState!.validate()) return;
 
-      Navigator.pop(context, newName);
+    setState(() => isSaving = true);
+
+    try {
+      final userId = await UserInfo().getUserID();
+
+      if (userId == null || userId.toString().isEmpty) {
+        throw Exception('ID pengguna tidak ditemukan. Silakan login kembali.');
+      }
+
+      final name = nameController.text.trim();
+      final email = emailController.text.trim();
+      final phone = phoneController.text.trim();
+
+      final success = await ProfileService().updateProfile(
+        userId: userId.toString(),
+        name: name,
+        email: email,
+        phone: phone,
+      );
+
+      if (!success) {
+        throw Exception('Profil gagal disimpan.');
+      }
+
+      await UserInfo().setUsername(name);
+      await UserInfo().setToken(email);
+
+      if (!mounted) return;
+
+      Navigator.pop(context, {
+        'name': name,
+        'email': email,
+        'phone': phone,
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan profil: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => isSaving = false);
     }
+  }
+
+  InputDecoration inputDecoration(String hint, IconData icon) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F5F0),
-
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF8F5F0),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-            color: Colors.black,
+        title: const Text('Edit Profil'),
+        actions: [
+          IconButton(
+            tooltip: 'Simpan',
+            onPressed: isSaving ? null : saveProfile,
+            icon: isSaving
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.check, size: 28),
           ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Edit Profil',
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        ],
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-
         child: Form(
-          key: _formKey,
-
+          key: formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Column(
-                  children: [
-                    const CircleAvatar(
-                      radius: 50,
-                      backgroundColor: Color(0xFFE8DED1),
-                      child: Icon(
-                        Icons.person,
-                        size: 55,
-                        color: Colors.brown,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Fitur ubah foto belum tersedia',
-                            ),
-                          ),
-                        );
-                      },
-                      child: const Text('Ubah Foto Profil'),
-                    ),
-                  ],
+              const Center(
+                child: CircleAvatar(
+                  radius: 45,
+                  child: Icon(Icons.person, size: 48),
                 ),
               ),
-
-              const SizedBox(height: 30),
-
-              _buildLabel('Nama Lengkap'),
-
+              const SizedBox(height: 28),
+              const Text('Nama Lengkap'),
+              const SizedBox(height: 8),
               TextFormField(
-                controller: _nameController,
-                decoration: _inputDecoration(
+                controller: nameController,
+                decoration: inputDecoration(
                   'Masukkan nama lengkap',
                   Icons.person_outline,
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Nama tidak boleh kosong';
-                  }
-                  return null;
-                },
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Nama tidak boleh kosong'
+                        : null,
               ),
-
               const SizedBox(height: 20),
-
-              _buildLabel('Email'),
-
+              const Text('Email'),
+              const SizedBox(height: 8),
               TextFormField(
-                controller: _emailController,
+                controller: emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: _inputDecoration(
+                decoration: inputDecoration(
                   'Masukkan email',
                   Icons.email_outlined,
                 ),
                 validator: (value) {
-                  if (value != null &&
-                      value.isNotEmpty &&
-                      !value.contains('@')) {
-                    return 'Format email tidak valid';
+                  if (value == null ||
+                      !RegExp(r'^[^@]+@[^@]+\.[^@]+$')
+                          .hasMatch(value.trim())) {
+                    return 'Masukkan email yang valid';
                   }
                   return null;
                 },
               ),
-
               const SizedBox(height: 20),
-
-              _buildLabel('Nomor Telepon'),
-
+              const Text('Nomor Telepon'),
+              const SizedBox(height: 8),
               TextFormField(
-                controller: _phoneController,
+                controller: phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: _inputDecoration(
+                decoration: inputDecoration(
                   'Masukkan nomor telepon',
                   Icons.phone_outlined,
                 ),
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Nomor telepon tidak boleh kosong'
+                        : null,
               ),
-
-              const SizedBox(height: 35),
-
+              const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
                 height: 50,
-
-                child: ElevatedButton(
-                  onPressed: _saveProfile,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.brown,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Simpan Perubahan',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                child: ElevatedButton.icon(
+                  onPressed: isSaving ? null : saveProfile,
+                  icon: const Icon(Icons.save),
+                  label: Text(
+                    isSaving ? 'Menyimpan...' : 'Simpan Perubahan',
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    String hint,
-    IconData icon,
-  ) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Colors.grey,
         ),
       ),
     );
