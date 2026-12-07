@@ -34,7 +34,6 @@ class CoffeeNotifier extends ChangeNotifier {
     'GoPay',
     'DANA',
     'Bank Transfer',
-    'QRIS',
     'Tunai di Kasir',
   ];
 

@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
 
@@ -31,12 +32,6 @@ class _RegisterPagesState extends State<RegisterPages> {
 
   bool _isLoading = false;
   bool _obscurePassword = true;
-
-  // Palet Warna Sesuai Referensi
-  static const Color primaryBrown = Color(0xFF6F4523);
-  static const Color textDark = Color(0xFF1E1B18);
-  static const Color textMuted = Color(0xFF756E68);
-  static const Color borderLight = Color(0xFFD5CFC7);
 
   @override
   void dispose() {
@@ -110,7 +105,7 @@ class _RegisterPagesState extends State<RegisterPages> {
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
-                color: textDark,
+                color: AppColors.textPrimary,
                 height: 1.15,
                 letterSpacing: -0.5,
               ),
@@ -120,7 +115,7 @@ class _RegisterPagesState extends State<RegisterPages> {
               'Create an account to order ahead and customize your brew.',
               style: TextStyle(
                 fontSize: 13.5,
-                color: textMuted,
+                color: AppColors.textHint,
                 height: 1.4,
               ),
             ),
@@ -160,7 +155,7 @@ class _RegisterPagesState extends State<RegisterPages> {
                   _obscurePassword
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
-                  color: textMuted,
+                  color: AppColors.textHint,
                   size: 20,
                 ),
                 onPressed: () {
@@ -177,7 +172,7 @@ class _RegisterPagesState extends State<RegisterPages> {
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _handleRegister,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryBrown,
+                  backgroundColor: AppColors.primaryBrown,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: const StadiumBorder(),
@@ -211,14 +206,14 @@ class _RegisterPagesState extends State<RegisterPages> {
                     text: 'Already have an account? ',
                     style: TextStyle(
                       fontSize: 13.5,
-                      color: textMuted,
+                      color: AppColors.textHint,
                     ),
                     children: [
                       TextSpan(
                         text: 'Sign in',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: primaryBrown,
+                          color: AppColors.primaryBrown,
                         ),
                       ),
                     ],
@@ -241,7 +236,7 @@ class _RegisterPagesState extends State<RegisterPages> {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: textDark,
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -258,21 +253,21 @@ class _RegisterPagesState extends State<RegisterPages> {
       controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
-      style: const TextStyle(fontSize: 14.5, color: textDark),
+      style: const TextStyle(fontSize: 14.5, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: Color(0xFF9E9790), fontSize: 14),
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
         filled: true,
         fillColor: Colors.white,
         suffixIcon: suffixIcon,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: borderLight, width: 1.1),
+          borderSide: const BorderSide(color: AppColors.borderSubtle, width: 1.1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryBrown, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primaryBrown, width: 1.5),
         ),
       ),
     );

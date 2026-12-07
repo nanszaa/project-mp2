@@ -2,6 +2,7 @@ import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/success_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/qty_control.dart';
 import 'package:flutter/material.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 
 // [1. IMPORT ENTITAS, NOTIFIER, DAN HELPER FORMAT RUPIAH]
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
@@ -139,8 +140,6 @@ class _CartPagesState extends State<CartPages> {
                     const SizedBox(height: 16),
                     _paymentMethodSelector(notifier),
                     const SizedBox(height: 16),
-                    _buildEstTimeBanner(),
-                    const SizedBox(height: 16),
                     _checkoutBtn(totalBayar, notifier),
                     const SizedBox(height: 16),
                   ],
@@ -149,10 +148,6 @@ class _CartPagesState extends State<CartPages> {
       ),
     );
   }
-
-  // ==============================================================
-  // WIDGET-WIDGET TAMPILAN (KOMPONEN UI)
-  // ==============================================================
 
   Widget _buildEmptyState() {
     return Center(
@@ -164,13 +159,13 @@ class _CartPagesState extends State<CartPages> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.brown[50],
+                color: AppColors.surfaceBg,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.shopping_bag_outlined,
                 size: 64,
-                color: Color(0xFFB84A0F),
+                color: AppColors.primaryBrown,
               ),
             ),
             const SizedBox(height: 20),
@@ -182,12 +177,12 @@ class _CartPagesState extends State<CartPages> {
             const Text(
               'Belum ada menu yang kamu pilih. Yuk, temukan aneka kopi dan roti lezat di menu!',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(color: AppColors.textHint, fontSize: 13),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4A3319),
+                backgroundColor: AppColors.primaryBrown,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -199,7 +194,7 @@ class _CartPagesState extends State<CartPages> {
               onPressed: () => Navigator.pop(context),
               child: const Text(
                 'Lihat Menu Kopi',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: AppColors.surfaceWhite),
               ),
             ),
           ],
@@ -210,13 +205,13 @@ class _CartPagesState extends State<CartPages> {
 
   Widget _buildTopBar() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Row(
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.grey[200],
+                color: AppColors.surfaceBg,
                 shape: BoxShape.circle,
               ),
               child: IconButton(
@@ -233,58 +228,35 @@ class _CartPagesState extends State<CartPages> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
-                  'Pesanan',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  'Keranjang',
+                  style: TextStyle(color: AppColors.textHint, fontSize: 12),
                 ),
               ],
             ),
           ],
-        ),
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.grey[200],
-          ),
-          child: const Icon(Icons.search, size: 20, color: Colors.black87),
         ),
       ],
     );
   }
 
   Widget _buildCartHeader(int totalItems) {
-    final tableLabel = widget.notifier.activeTable?.tableNumber ?? 'Meja 04';
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Keranjang Pesanan',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'Dine-in • $tableLabel',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                ),
-              ],
-            ),
-          ],
+        const Text(
+          'Keranjang Pesanan',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFFDECD0),
+            color: AppColors.softCream,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
             '$totalItems Menu',
             style: const TextStyle(
-              color: Colors.brown,
+              color: AppColors.primaryBrown,
               fontWeight: FontWeight.bold,
               fontSize: 12,
             ),
@@ -306,11 +278,11 @@ class _CartPagesState extends State<CartPages> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -330,15 +302,21 @@ class _CartPagesState extends State<CartPages> {
                     errorBuilder: (context, error, stackTrace) => Container(
                       width: 64,
                       height: 64,
-                      color: const Color(0xFFEFECE6),
-                      child: const Icon(Icons.coffee, color: Colors.grey),
+                      color: AppColors.surfaceBg,
+                      child: const Icon(
+                        Icons.coffee,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   )
                 : Container(
                     width: 64,
                     height: 64,
-                    color: const Color(0xFFEFECE6),
-                    child: const Icon(Icons.coffee, color: Colors.grey),
+                    color: AppColors.surfaceBg,
+                    child: const Icon(
+                      Icons.coffee,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
           ),
           const SizedBox(width: 8),
@@ -351,7 +329,7 @@ class _CartPagesState extends State<CartPages> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 if (item.category.isNotEmpty) ...[
@@ -361,7 +339,7 @@ class _CartPagesState extends State<CartPages> {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[500],
+                      color: AppColors.textHint,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -372,7 +350,7 @@ class _CartPagesState extends State<CartPages> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -384,7 +362,11 @@ class _CartPagesState extends State<CartPages> {
             children: [
               InkWell(
                 onTap: onDelete,
-                child: const Icon(Icons.close, size: 16, color: Colors.grey),
+                child: const Icon(
+                  Icons.close,
+                  size: 16,
+                  color: AppColors.textHint,
+                ),
               ),
               const SizedBox(height: 8),
               QtyControls(item: item, notifier: notifier),
@@ -399,11 +381,11 @@ class _CartPagesState extends State<CartPages> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: AppColors.textHint.withValues(alpha: 0.05),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
@@ -439,7 +421,7 @@ class _CartPagesState extends State<CartPages> {
                   'Contoh: Pisahkan gula untuk latte, croissant dipanaskan sedang...',
               hintStyle: const TextStyle(color: Colors.grey, fontSize: 11),
               filled: true,
-              fillColor: const Color(0xFFF9F9F9),
+              fillColor: AppColors.scaffoldBg,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -453,107 +435,85 @@ class _CartPagesState extends State<CartPages> {
   }
 
   Widget _voucherSelector(CoffeeNotifier notifier) {
-    if (!_isMember) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.05),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.lock_outline, size: 18, color: Colors.grey[500]),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Pemilihan voucher saat checkout khusus untuk member.',
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     final List<Voucher> vouchers = notifier.availableVouchers;
     final Voucher? currentSelected = vouchers.contains(notifier.selectedVoucher)
         ? notifier.selectedVoucher
         : null;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Voucher Member',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<Voucher?>(
-            value: currentSelected,
-            isExpanded: true,
-            decoration: InputDecoration(
-              hintText: vouchers.isEmpty
-                  ? 'Tidak ada voucher aktif saat ini'
-                  : 'Pilih voucher...',
-              hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
-              filled: true,
-              fillColor: const Color(0xFFF9F9F9),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
+    if (_isMember) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceBg,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.textHint.withOpacity(0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
             ),
-            items: [
-              const DropdownMenuItem<Voucher?>(
-                value: null,
-                child: Text(
-                  'Tidak menggunakan voucher',
-                  style: TextStyle(fontSize: 12),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Voucher Member',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<Voucher?>(
+              initialValue: currentSelected,
+              isExpanded: true,
+              decoration: InputDecoration(
+                hintText: vouchers.isEmpty
+                    ? 'Tidak ada voucher aktif saat ini'
+                    : 'Pilih voucher...',
+                hintStyle: const TextStyle(
+                  color: AppColors.textHint,
+                  fontSize: 12,
+                ),
+                filled: true,
+                fillColor: AppColors.surfaceWhite,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
                 ),
               ),
-              ...vouchers.map(
-                (voucher) => DropdownMenuItem<Voucher?>(
-                  value: voucher,
+              items: [
+                const DropdownMenuItem<Voucher?>(
+                  value: null,
                   child: Text(
-                    '${voucher.code} (${formatRupiah(voucher.value)}%)',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12),
+                    'Tidak menggunakan voucher',
+                    style: TextStyle(fontSize: 12),
                   ),
                 ),
-              ),
-            ],
-            onChanged: (voucher) {
-              notifier.selectVoucher(voucher);
-            },
-          ),
-        ],
-      ),
-    );
+                ...vouchers.map(
+                  (voucher) => DropdownMenuItem<Voucher?>(
+                    value: voucher,
+                    child: Text(
+                      '${voucher.code} (${formatRupiah(voucher.value)}%)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: (voucher) {
+                notifier.selectVoucher(voucher);
+              },
+            ),
+          ],
+        ),
+      );
+    }
+    // shrink scaffold
+    return const SizedBox.shrink();
   }
 
   Widget _paymentMethodSelector(CoffeeNotifier notifier) {
@@ -566,11 +526,11 @@ class _CartPagesState extends State<CartPages> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: AppColors.textHint.withValues(alpha: 0.05),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
@@ -585,13 +545,16 @@ class _CartPagesState extends State<CartPages> {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
-            value: currentMethod,
+            initialValue: currentMethod,
             isExpanded: true,
             decoration: InputDecoration(
               hintText: 'Pilih metode pembayaran...',
-              hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+              hintStyle: const TextStyle(
+                color: AppColors.textHint,
+                fontSize: 12,
+              ),
               filled: true,
-              fillColor: const Color(0xFFF9F9F9),
+              fillColor: AppColors.scaffoldBg,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
@@ -610,7 +573,7 @@ class _CartPagesState extends State<CartPages> {
                         Icon(
                           _paymentIcon(method),
                           size: 16,
-                          color: const Color(0xFF4A3319),
+                          color: AppColors.primaryBrown,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -640,8 +603,6 @@ class _CartPagesState extends State<CartPages> {
         return Icons.account_balance_wallet_outlined;
       case 'Bank Transfer':
         return Icons.account_balance_outlined;
-      case 'QRIS':
-        return Icons.qr_code_2;
       default:
         return Icons.payments_outlined;
     }
@@ -658,11 +619,11 @@ class _CartPagesState extends State<CartPages> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: AppColors.textHint.withOpacity(0.05),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
@@ -686,7 +647,10 @@ class _CartPagesState extends State<CartPages> {
             children: [
               Text(
                 'Subtotal ($totalCount Item)',
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
               Text(
                 formatRupiah(subtotal),
@@ -723,7 +687,7 @@ class _CartPagesState extends State<CartPages> {
             children: [
               const Text(
                 'Pajak & Layanan (10%)',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               Text(
                 'Rp 0',
@@ -733,7 +697,7 @@ class _CartPagesState extends State<CartPages> {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
-            child: Divider(color: Colors.black12),
+            child: Divider(color: AppColors.textHint),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -747,47 +711,10 @@ class _CartPagesState extends State<CartPages> {
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: Colors.black87,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEstTimeBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDECD0),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
-          Row(
-            children: [
-              Icon(Icons.access_time, size: 16, color: Colors.brown),
-              SizedBox(width: 8),
-              Text(
-                'Estimasi Pembuatan',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.brown,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            '~ 6 - 8 Menit',
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.brown,
-              fontWeight: FontWeight.bold,
-            ),
           ),
         ],
       ),
@@ -796,6 +723,14 @@ class _CartPagesState extends State<CartPages> {
 
   Widget _checkoutBtn(double totalBayar, CoffeeNotifier notifier) {
     return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primaryBrown,
+        foregroundColor: AppColors.surfaceWhite,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        padding: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       onPressed: notifier.isLoading
           ? null
           : () async {
@@ -831,7 +766,7 @@ class _CartPagesState extends State<CartPages> {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF4A3319),
+          color: AppColors.primaryBrown,
           borderRadius: BorderRadius.circular(16),
         ),
         child: notifier.isLoading
@@ -840,7 +775,7 @@ class _CartPagesState extends State<CartPages> {
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: AppColors.surfaceWhite,
                     strokeWidth: 2,
                   ),
                 ),
@@ -848,10 +783,10 @@ class _CartPagesState extends State<CartPages> {
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'Pesan Sekarang',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.surfaceWhite,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -859,7 +794,7 @@ class _CartPagesState extends State<CartPages> {
                   Text(
                     formatRupiah(totalBayar),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.surfaceWhite,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),

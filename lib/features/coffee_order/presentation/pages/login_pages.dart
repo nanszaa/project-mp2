@@ -3,6 +3,7 @@ import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.
 import 'package:coffee_shop/features/coffee_order/presentation/pages/register_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
 
@@ -32,12 +33,6 @@ class _LoginPagesState extends State<LoginPages> {
   final _passwordCtrl = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-
-  // Palet Warna Sesuai Tema Estetik Referensi
-  static const Color primaryBrown = Color(0xFF6F4523);
-  static const Color textDark = Color(0xFF1E1B18);
-  static const Color textMuted = Color(0xFF756E68);
-  static const Color borderLight = Color(0xFFD5CFC7);
 
   @override
   void dispose() {
@@ -80,11 +75,11 @@ class _LoginPagesState extends State<LoginPages> {
             ),
             title: const Text(
               'Login Gagal',
-              style: TextStyle(fontWeight: FontWeight.bold, color: textDark),
+              style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
             content: const Text(
               'Username atau password tidak valid.',
-              style: TextStyle(color: textMuted),
+              style: TextStyle(color: AppColors.textHint),
             ),
             actions: [
               TextButton(
@@ -93,7 +88,7 @@ class _LoginPagesState extends State<LoginPages> {
                   'OK',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: primaryBrown,
+                    color: AppColors.primaryBrown,
                   ),
                 ),
               ),
@@ -125,7 +120,7 @@ class _LoginPagesState extends State<LoginPages> {
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
-                color: textDark,
+                color: AppColors.textPrimary,
                 height: 1.15,
                 letterSpacing: -0.5,
               ),
@@ -135,7 +130,7 @@ class _LoginPagesState extends State<LoginPages> {
               'Sign in to order ahead and skip the line.',
               style: TextStyle(
                 fontSize: 13.5,
-                color: textMuted,
+                color: AppColors.textHint,
                 height: 1.4,
               ),
             ),
@@ -153,17 +148,17 @@ class _LoginPagesState extends State<LoginPages> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: textDark,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _nameCtrl,
-                    style: const TextStyle(fontSize: 14.5, color: textDark),
+                    style: const TextStyle(fontSize: 14.5, color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'you@email.com',
                       hintStyle: const TextStyle(
-                        color: Color(0xFF9E9790),
+                        color: AppColors.textHint,
                         fontSize: 14,
                       ),
                       filled: true,
@@ -175,28 +170,28 @@ class _LoginPagesState extends State<LoginPages> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: borderLight,
+                          color: AppColors.borderSubtle,
                           width: 1.1,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: primaryBrown,
+                          color: AppColors.primaryBrown,
                           width: 1.5,
                         ),
                       ),
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: Colors.redAccent,
+                          color: AppColors.accentOrange,
                           width: 1.1,
                         ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: Colors.redAccent,
+                          color: AppColors.accentOrange,
                           width: 1.5,
                         ),
                       ),
@@ -216,18 +211,18 @@ class _LoginPagesState extends State<LoginPages> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: textDark,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _passwordCtrl,
                     obscureText: _obscurePassword,
-                    style: const TextStyle(fontSize: 14.5, color: textDark),
+                    style: const TextStyle(fontSize: 14.5, color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Enter your password',
                       hintStyle: const TextStyle(
-                        color: Color(0xFF9E9790),
+                        color: AppColors.textHint,
                         fontSize: 14,
                       ),
                       filled: true,
@@ -237,7 +232,7 @@ class _LoginPagesState extends State<LoginPages> {
                           _obscurePassword
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
-                          color: textMuted,
+                          color: AppColors.textHint,
                           size: 20,
                         ),
                         onPressed: () {
@@ -253,28 +248,28 @@ class _LoginPagesState extends State<LoginPages> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: borderLight,
+                          color: AppColors.borderSubtle,
                           width: 1.1,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: primaryBrown,
+                          color: AppColors.primaryBrown,
                           width: 1.5,
                         ),
                       ),
                       errorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: Colors.redAccent,
+                          color: AppColors.accentOrange,
                           width: 1.1,
                         ),
                       ),
                       focusedErrorBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
-                          color: Colors.redAccent,
+                          color: AppColors.accentOrange,
                           width: 1.5,
                         ),
                       ),
@@ -319,7 +314,7 @@ class _LoginPagesState extends State<LoginPages> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _handleLogin,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryBrown,
+                        backgroundColor: AppColors.primaryBrown,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: const StadiumBorder(),
@@ -366,14 +361,14 @@ class _LoginPagesState extends State<LoginPages> {
                           text: 'New to Kohi? ',
                           style: TextStyle(
                             fontSize: 13.5,
-                            color: textMuted,
+                            color: AppColors.textHint,
                           ),
                           children: [
                             TextSpan(
                               text: 'Create account',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: primaryBrown,
+                                color: AppColors.primaryBrown,
                               ),
                             ),
                           ],

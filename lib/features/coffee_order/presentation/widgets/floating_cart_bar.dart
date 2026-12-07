@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/presentation/pages/cart_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 // Sesuaikan import CartPages dan CoffeeNotifier dengan struktur folder proyekmu
 // import 'package:coffee_shop/features/coffee_order/presentation/pages/cart_pages.dart';
@@ -50,7 +51,7 @@ class FloatingCartBar extends StatelessWidget {
           child: Material(
             elevation: 6,
             borderRadius: BorderRadius.circular(16),
-            color: const Color(0xFF4A3319),
+            color: AppColors.primaryBrown,
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: () {
@@ -83,7 +84,7 @@ class FloatingCartBar extends StatelessWidget {
                           Text(
                             '$totalItems item',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppColors.surfaceWhite,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -94,7 +95,7 @@ class FloatingCartBar extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.85),
+                              color: AppColors.surfaceWhite.withOpacity(0.85),
                               fontSize: 12,
                             ),
                           ),
@@ -109,7 +110,7 @@ class FloatingCartBar extends StatelessWidget {
                         Text(
                           'Rp ${totalPrice.toStringAsFixed(0)}',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.surfaceWhite,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -117,7 +118,7 @@ class FloatingCartBar extends StatelessWidget {
                         const SizedBox(width: 6),
                         const Icon(
                           Icons.shopping_bag_outlined,
-                          color: Colors.white,
+                          color: AppColors.surfaceWhite,
                           size: 24,
                         ),
                       ],

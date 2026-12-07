@@ -177,8 +177,8 @@ class MenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       color: Colors.white,
-      elevation: 2,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      elevation: 1,
+      margin: const EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -211,29 +211,29 @@ class MenuItem extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.category,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.brown.shade600,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          item.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          item.category,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.brown.shade600,
+                          ),
+                        ),
+                      ],
                     ),
-
-                    const SizedBox(height: 3),
-
-                    Text(
-                      item.name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
                     const SizedBox(height: 4),
-
                     Text(
                       description,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
@@ -244,21 +244,23 @@ class MenuItem extends StatelessWidget {
 
                     const SizedBox(height: 6),
 
-                    Text(
-                      formatRupiah(item.price),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.brown.shade700,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          formatRupiah(item.price),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.brown.shade700,
+                          ),
+                        ),
+                        QtyControls(item: item, notifier: notifier),
+                      ],
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(width: 8),
-
-              QtyControls(item: item, notifier: notifier),
             ],
           ),
         ),

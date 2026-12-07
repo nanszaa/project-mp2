@@ -162,29 +162,12 @@ class _ScannerPagesState extends State<ScannerPages> {
                     ),
                   ),
                   const SizedBox(height: 12),
-
                   const Text(
-                    'Selamat Datang di Kohi Coffee',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Scan barcode di meja Anda untuk mulai memesan langsung tanpa antre dan tanpa registrasi.',
+                    'Scan qr code di meja untuk mulai memesan.',
                     style: TextStyle(color: Colors.white70, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
                   const Spacer(),
-
-                  const Text(
-                    'QR Code tertera di plakat meja',
-                    style: TextStyle(color: Colors.white60, fontSize: 10),
-                    textAlign: TextAlign.center,
-                  ),
                 ],
               ),
             ),

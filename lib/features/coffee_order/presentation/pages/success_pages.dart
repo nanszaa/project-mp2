@@ -1,6 +1,8 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/order.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
 import 'package:flutter/material.dart';
 
 class SuccessPages extends StatelessWidget {
@@ -50,9 +52,8 @@ class SuccessPages extends StatelessWidget {
     final String orderNumberText = _formatOrderNumber(order);
     final String itemsSummaryText = _formatItemsSummary(order);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
+    return AuthBackground(
+      child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
@@ -61,7 +62,19 @@ class SuccessPages extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _buildCheckmarkRipple(),
+                    Container(
+                      width: 62,
+                      height: 62,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primaryBrown,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: AppColors.surfaceWhite,
+                        size: 32,
+                      ),
+                    ),
                     const SizedBox(height: 28),
                     const Text(
                       'Pesanan berhasil dibuat',
@@ -69,7 +82,7 @@ class SuccessPages extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
-                        color: Colors.brown,
+                        color: AppColors.primaryBrown,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -80,7 +93,7 @@ class SuccessPages extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.45,
-                        color: Colors.grey,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -90,14 +103,17 @@ class SuccessPages extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.brown,
+                        color: AppColors.primaryBrown,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       itemsSummaryText,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -110,8 +126,8 @@ class SuccessPages extends StatelessWidget {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.brown,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.primaryBrown,
+                    foregroundColor: AppColors.surfaceWhite,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(26),
@@ -142,7 +158,7 @@ class SuccessPages extends StatelessWidget {
             height: 220,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.brown, width: 1.2),
+              border: Border.all(color: AppColors.primaryBrown, width: 1.2),
             ),
           ),
           Container(
@@ -150,7 +166,7 @@ class SuccessPages extends StatelessWidget {
             height: 176,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.brown, width: 1.2),
+              border: Border.all(color: AppColors.primaryBrown, width: 1.2),
             ),
           ),
           Container(
@@ -158,7 +174,7 @@ class SuccessPages extends StatelessWidget {
             height: 132,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.brown, width: 1.2),
+              border: Border.all(color: AppColors.primaryBrown, width: 1.2),
             ),
           ),
           Container(
@@ -166,7 +182,7 @@ class SuccessPages extends StatelessWidget {
             height: 92,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.yellow,
+              color: AppColors.accentOrange,
             ),
           ),
           Container(
@@ -174,11 +190,11 @@ class SuccessPages extends StatelessWidget {
             height: 62,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.brown,
+              color: AppColors.primaryBrown,
             ),
             child: const Icon(
               Icons.check_rounded,
-              color: Colors.white,
+              color: AppColors.surfaceWhite,
               size: 32,
             ),
           ),

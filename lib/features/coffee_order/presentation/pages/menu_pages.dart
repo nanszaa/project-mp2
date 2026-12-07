@@ -3,6 +3,7 @@ import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo
 import 'package:flutter/material.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/Menu_Item.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 
 class MenuScreen extends StatefulWidget {
@@ -53,7 +54,7 @@ class _MenuScreenState extends State<MenuScreen> {
     final notifier = widget.notifier;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F6F0),
+      backgroundColor: AppColors.surfaceBg,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: notifier,
@@ -79,7 +80,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -105,9 +106,9 @@ class _MenuScreenState extends State<MenuScreen> {
 
   Widget _menuHeader(BuildContext context, CoffeeNotifier notifier) {
     final String tableSubtitle = notifier.tableNumber.isNotEmpty
-        ? 'Dine-in • Meja ${notifier.tableNumber}'
+        ? 'Meja ${notifier.tableNumber}'
         : 'Belum Scan Meja';
-        
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -115,7 +116,7 @@ class _MenuScreenState extends State<MenuScreen> {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.grey[200],
+                color: AppColors.surfaceBg,
                 shape: BoxShape.circle,
               ),
               child: IconButton(
@@ -125,16 +126,18 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
             const SizedBox(width: 12),
             // Menggunakan KohiLogo dengan ukuran yang pas untuk header
-            const KohiLogo(size: 25, showSubtitle: true),
-            const SizedBox(width: 6),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tableSubtitle,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ],
+            const KohiLogo(size: 20, showSubtitle: true),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tableSubtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -169,16 +172,18 @@ class _MenuScreenState extends State<MenuScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFB84A0F) : Colors.white,
+            color: isSelected ? AppColors.accentOrange : AppColors.surfaceBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? Colors.transparent : Colors.grey.shade300,
+              color: isSelected ? Colors.transparent : AppColors.borderSubtle,
             ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.black87,
+              color: isSelected
+                  ? AppColors.surfaceWhite
+                  : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
               fontSize: 12,
             ),
@@ -188,12 +193,15 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
-  Widget _menuContent(CoffeeNotifier notifier, List<CoffeeItem> filteredMenuItems) {
+  Widget _menuContent(
+    CoffeeNotifier notifier,
+    List<CoffeeItem> filteredMenuItems,
+  ) {
     if (notifier.isLoading) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40.0),
-          child: CircularProgressIndicator(color: Color(0xFFB84A0F)),
+          child: CircularProgressIndicator(color: AppColors.accentOrange),
         ),
       );
     }
@@ -204,7 +212,7 @@ class _MenuScreenState extends State<MenuScreen> {
         child: Center(
           child: Text(
             'Belum ada menu di kategori ini.',
-            style: TextStyle(color: Colors.grey, fontSize: 13),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ),
       );
@@ -213,8 +221,7 @@ class _MenuScreenState extends State<MenuScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: filteredMenuItems.map((item) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
+        return SizedBox(
           child: MenuItem(notifier: notifier, item: item),
         );
       }).toList(),

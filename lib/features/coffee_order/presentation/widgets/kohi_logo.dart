@@ -1,3 +1,4 @@
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class KohiLogo extends StatelessWidget {
@@ -21,10 +22,10 @@ class KohiLogo extends StatelessWidget {
           width: size * 1.3,
           height: size * 1.3,
           decoration: BoxDecoration(
-            color: const Color(0xFFF0EAE1), // Soft cream hangat
+            color: AppColors.surfaceWhite, // Soft cream hangat
             shape: BoxShape.circle,
             border: Border.all(
-              color: const Color(0xFF6F4523), // Primary Brown
+              color: AppColors.primaryBrown, // Primary Brown
               width: 1.5,
             ),
           ),
@@ -46,7 +47,7 @@ class KohiLogo extends StatelessWidget {
                   width: size * 0.55,
                   height: size * 0.35,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6F4523),
+                    color: AppColors.primaryBrown,
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(8),
                     ),
@@ -67,7 +68,7 @@ class KohiLogo extends StatelessWidget {
               style: TextStyle(
                 fontSize: size,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF1E1B18),
+                color: AppColors.textPrimary,
                 height: 1.0,
                 letterSpacing: -0.6,
               ),
@@ -79,7 +80,7 @@ class KohiLogo extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF756E68),
+                  color: AppColors.textSecondary,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -96,7 +97,7 @@ class _SteamPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF6F4523)
+      ..color = AppColors.primaryBrown
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
       ..strokeCap = StrokeCap.round;

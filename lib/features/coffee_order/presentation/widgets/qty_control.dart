@@ -1,5 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
@@ -35,14 +36,14 @@ class QtyControls extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3EFE6),
+                    color: AppColors.surfaceWhite,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE6DFD3)),
+                    border: Border.all(color: AppColors.borderSubtle),
                   ),
                   child: const Icon(
                     Icons.remove,
                     size: 14,
-                    color: Color(0xFF4A3319),
+                    color: AppColors.primaryBrown,
                   ),
                 ),
               ),
@@ -53,7 +54,7 @@ class QtyControls extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -68,13 +69,13 @@ class QtyControls extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: Color(0xFF4A3319),
+                  color: AppColors.primaryBrown,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Icon(
                   Icons.add,
                   size: 14,
-                  color: Colors.white,
+                  color: AppColors.surfaceWhite,
                 ),
               ),
             ),

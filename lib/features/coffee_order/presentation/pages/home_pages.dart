@@ -33,12 +33,6 @@ class HomePages extends StatefulWidget {
 class _HomePagesState extends State<HomePages> {
   int _selectedNavIndex = 0;
 
-  static const Color primaryBrown = Color(0xFF6F4523);
-  static const Color surfaceBg = Color(0xFFFAF9F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF1E1B18);
-  static const Color textMuted = Color(0xFF756E68);
-  static const Color borderLight = Color(0xFFD5CFC7);
 
   @override
   void initState() {
@@ -82,7 +76,7 @@ class _HomePagesState extends State<HomePages> {
     final notifier = widget.notifier;
 
     return Scaffold(
-      backgroundColor: surfaceBg,
+      backgroundColor: AppColors.surfaceBg,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: notifier,
@@ -156,14 +150,14 @@ class _HomePagesState extends State<HomePages> {
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: textDark,
+                  color: AppColors.textPrimary,
                   letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Scan QR di meja untuk pesan & diantar langsung.',
-                style: TextStyle(fontSize: 13, color: textMuted),
+                style: TextStyle(fontSize: 13, color: AppColors.textHint),
               ),
             ],
           ),
@@ -175,7 +169,7 @@ class _HomePagesState extends State<HomePages> {
             color: hasTable ? const Color(0xFFE6F4EA) : const Color(0xFFF0EAE1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: hasTable ? Colors.green.withOpacity(0.3) : borderLight,
+              color: hasTable ? Colors.green.withValues(alpha: 0.3) : AppColors.borderSubtle,
             ),
           ),
           child: Row(
@@ -184,7 +178,7 @@ class _HomePagesState extends State<HomePages> {
               Icon(
                 hasTable ? Icons.check_circle : Icons.table_restaurant,
                 size: 13,
-                color: hasTable ? Colors.green[800] : primaryBrown,
+                color: hasTable ? Colors.green[800] : AppColors.primaryBrown,
               ),
               const SizedBox(width: 5),
               Text(
@@ -192,7 +186,7 @@ class _HomePagesState extends State<HomePages> {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: hasTable ? Colors.green[900] : textDark,
+                  color: hasTable ? Colors.green[900] : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -209,7 +203,7 @@ class _HomePagesState extends State<HomePages> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: primaryBrown,
+        color: AppColors.primaryBrown,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -220,7 +214,7 @@ class _HomePagesState extends State<HomePages> {
                 ? 'Terhubung ke Meja ${notifier.activeTable!.tableNumber}'
                 : 'Pesan dari Meja via Scan QR',
             style: const TextStyle(
-              color: surfaceWhite,
+              color: AppColors.surfaceWhite,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
@@ -243,7 +237,7 @@ class _HomePagesState extends State<HomePages> {
               onPressed: _onScanQrPressed,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF7F4F0),
-                foregroundColor: primaryBrown,
+                foregroundColor: AppColors.primaryBrown,
                 elevation: 0,
                 shape: const StadiumBorder(),
               ),
@@ -276,7 +270,7 @@ class _HomePagesState extends State<HomePages> {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
-                color: textDark,
+                color: AppColors.textPrimary,
                 letterSpacing: -0.3,
               ),
             ),
@@ -290,7 +284,7 @@ class _HomePagesState extends State<HomePages> {
                 '${voucherList.length} Voucher',
                 style: const TextStyle(
                   fontSize: 11,
-                  color: primaryBrown,
+                  color: AppColors.primaryBrown,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -304,9 +298,9 @@ class _HomePagesState extends State<HomePages> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: surfaceWhite,
+              color: AppColors.surfaceWhite,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderLight),
+              border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Column(
               children: [
@@ -321,14 +315,14 @@ class _HomePagesState extends State<HomePages> {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: textDark,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'Voucher menarik akan muncul di sini.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: textMuted),
+                  style: TextStyle(fontSize: 12, color: AppColors.textHint),
                 ),
               ],
             ),
@@ -365,7 +359,7 @@ class _HomePagesState extends State<HomePages> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: primaryBrown.withOpacity(0.18),
+            color: AppColors.primaryBrown.withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -543,7 +537,7 @@ class _HomePagesState extends State<HomePages> {
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
-                color: textDark,
+                color: AppColors.textPrimary,
                 letterSpacing: -0.3,
               ),
             ),
@@ -563,7 +557,7 @@ class _HomePagesState extends State<HomePages> {
                 );
               },
               style: TextButton.styleFrom(
-                foregroundColor: primaryBrown,
+                foregroundColor: AppColors.primaryBrown,
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -589,7 +583,7 @@ class _HomePagesState extends State<HomePages> {
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'Belum ada menu tersedia.',
-                  style: TextStyle(fontSize: 13, color: textMuted),
+                  style: TextStyle(fontSize: 13, color: AppColors.textHint),
                 ),
               )
             : SizedBox(
@@ -611,9 +605,9 @@ class _HomePagesState extends State<HomePages> {
       width: 150,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
-        color: surfaceWhite,
+        color: AppColors.surfaceWhite,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderLight, width: 1),
+        border: Border.all(color: AppColors.borderSubtle, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,13 +624,13 @@ class _HomePagesState extends State<HomePages> {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           color: const Color(0xFFF0EAE1),
-                          child: const Icon(Icons.coffee, color: textMuted),
+                          child: const Icon(Icons.coffee, color: AppColors.textHint),
                         );
                       },
                     )
                   : Container(
                       color: const Color(0xFFF0EAE1),
-                      child: const Icon(Icons.coffee, color: textMuted),
+                      child: const Icon(Icons.coffee, color: AppColors.textHint),
                     ),
             ),
           ),
@@ -657,7 +651,7 @@ class _HomePagesState extends State<HomePages> {
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: textDark,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -665,7 +659,7 @@ class _HomePagesState extends State<HomePages> {
                         'Rp ${item.price}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: primaryBrown,
+                          color: AppColors.primaryBrown,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -691,7 +685,7 @@ class _HomePagesState extends State<HomePages> {
         notifier.activeTable != null
             ? 'Pesanan akan diantar langsung oleh waiter ke Meja ${notifier.activeTable!.tableNumber}.'
             : 'Pesan dari meja via scan QR agar langsung diantar oleh waiter. Jika ada kendala, silakan hubungi waiter untuk bantuan.',
-        style: const TextStyle(fontSize: 12, color: textMuted, height: 1.4),
+        style: const TextStyle(fontSize: 12, color: AppColors.textHint, height: 1.4),
         textAlign: TextAlign.center,
       ),
     );
@@ -704,13 +698,13 @@ class _HomePagesState extends State<HomePages> {
   Widget _buildBottomNavBar(int currentIndex) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: borderLight, width: 0.8)),
+        border: Border(top: BorderSide(color: AppColors.borderSubtle, width: 0.8)),
       ),
       child: BottomNavigationBar(
-        backgroundColor: surfaceWhite,
+        backgroundColor: AppColors.surfaceWhite,
         currentIndex: currentIndex,
-        selectedItemColor: primaryBrown,
-        unselectedItemColor: textMuted,
+        selectedItemColor: AppColors.primaryBrown,
+        unselectedItemColor: AppColors.textHint,
         selectedLabelStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 11.5,
