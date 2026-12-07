@@ -26,6 +26,32 @@ class OrderService {
     }
   }
 
+  /// Mengambil riwayat pesanan milik satu user dari API.
+  /// Berbeda dengan getOrders(), method ini MELEMPAR error (tidak diam-diam
+  /// mengembalikan list kosong) sehingga UI bisa menampilkan pesan gagal.
+  ///
+  /// Filter dikirim ke server lewat query `user_id`. Jika backend mengabaikan
+  /// query itu, hasil tetap difilter lagi di sini agar pesanan user lain
+  /// tidak pernah tampil.
+  Future<List<Order>> fetchOrdersByUser(String userId) async {
+    final Response response =
+        await ApiClient().get('order?user_id=${Uri.encodeQueryComponent(userId)}');
+
+    dynamic rawData = response.data;
+    if (rawData is Map<String, dynamic> && rawData.containsKey('data')) {
+      rawData = rawData['data'];
+    }
+    if (rawData is! List) return [];
+
+    final orders = rawData
+        .whereType<Map>()
+        .map((m) => Order.fromMap(Map<String, dynamic>.from(m)))
+        .where((o) => o.userId == userId)
+        .toList()
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return orders;
+  }
+
   Future<Order> create(Order order) async {
     final Map<String, dynamic> body = order.toMap();
     debugPrint('[OrderService.create] POST body: $body');

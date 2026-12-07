@@ -1,12 +1,10 @@
-
+import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/profile_detail_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/login_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/pages/order_history_pages.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
-
-import 'profile_detail_pages.dart';
 
 class ProfilePages extends StatefulWidget {
   final CoffeeNotifier notifier;
@@ -29,512 +27,509 @@ class ProfilePages extends StatefulWidget {
 }
 
 class _ProfilePagesState extends State<ProfilePages> {
-  String username = '';
-  String email = '';
-  String phone = '';
-
-  bool isLoading = true;
-
-  static const String phoneKey = 'profile_phone_number';
+  // Data profil yang dikirim balik dari halaman Detail Profil.
+  String _email = '';
+  String _phone = '';
 
   @override
   void initState() {
     super.initState();
-    loadProfile();
+    widget.notifier.loadSession(
+      initialToken: widget.token,
+      initialUserId: widget.userId,
+      initialUsername: widget.username,
+      initialMember: widget.member,
+    );
   }
 
-  // Membaca data profil dari penyimpanan lokal.
-  Future<void> loadProfile() async {
-    try {
-      final info = UserInfo();
-      final prefs = await SharedPreferences.getInstance();
+  String _fallbackEmail(String username) =>
+      '${username.toLowerCase().replaceAll(' ', '')}@email.com';
 
-      final savedName = await info.getUsername();
-      final savedEmail = await info.getToken();
-      final savedPhone = prefs.getString(phoneKey);
+  Future<void> _openDetail() async {
+    final notifier = widget.notifier;
+    final table = notifier.activeTable;
+    final username = notifier.username ?? 'Tamu Kohi';
 
-      if (!mounted) return;
-
-      setState(() {
-        username = savedName ?? widget.username ?? '';
-        email = savedEmail ?? widget.token ?? '';
-        phone = savedPhone ?? '';
-        isLoading = false;
-      });
-    } catch (e) {
-      debugPrint('Gagal membaca profil: $e');
-
-      if (!mounted) return;
-
-      setState(() {
-        username = widget.username ?? '';
-        email = widget.token ?? '';
-        phone = '';
-        isLoading = false;
-      });
-    }
-  }
-
-  // Membuka detail profil dan menerima perubahan.
-  Future<void> openProfileDetail() async {
     final result = await Navigator.push<Map<String, dynamic>>(
       context,
       MaterialPageRoute(
-        builder: (context) => ProfileDetailPages(
+        builder: (_) => ProfileDetailPages(
           username: username,
-          email: email,
-          phone: phone,
-          isLoggedIn: widget.token != null,
-          isMember: widget.member == 'true',
-          tableStatus: widget.notifier.activeTable?.tableNumber ?? '-',
+          email: _email.isNotEmpty ? _email : _fallbackEmail(username),
+          phone: _phone,
+          isLoggedIn: notifier.token != null,
+          isMember: notifier.isMember,
+          tableStatus: table != null
+              ? 'Terkoneksi Meja ${table.tableNumber} • Dine-in'
+              : 'Belum Terhubung Meja',
         ),
       ),
     );
 
-    if (!mounted || result == null) return;
+    if (result != null && mounted) {
+      setState(() {
+        _email = result['email']?.toString() ?? _email;
+        _phone = result['phone']?.toString() ?? _phone;
+      });
+    }
 
-    final newName = result['name']?.toString() ?? username;
-    final newEmail = result['email']?.toString() ?? email;
-    final newPhone = result['phone']?.toString() ?? phone;
-
-    // Simpan nomor telepon dan data terbaru.
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString(phoneKey, newPhone);
-    await UserInfo().setUsername(newName);
-    await UserInfo().setToken(newEmail);
-
-    if (!mounted) return;
-
-    setState(() {
-      username = newName;
-      email = newEmail;
-      phone = newPhone;
-    });
-  }
-
-  void showInfo(String title, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.primaryBrown,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Text(message),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Tutup',
-              style: TextStyle(color: AppColors.primaryBrown),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void showSecurityMenu() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surfaceWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
-      ),
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(18),
-              child: Text(
-                'Keamanan Akun & Notifikasi',
-                style: TextStyle(
-                  color: AppColors.primaryBrown,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline, color: AppColors.primaryBrown),
-              title: const Text('Keamanan Akun'),
-              subtitle: const Text('Kelola password akun'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.pop(context);
-                openProfileDetail();
-              },
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.notifications_none,
-                color: AppColors.primaryBrown,
-              ),
-              title: const Text('Notifikasi'),
-              subtitle: const Text('Pengaturan pemberitahuan'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.pop(context);
-                showInfo(
-                  'Notifikasi',
-                  'Pengaturan notifikasi aplikasi.',
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> confirmLogout() async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Keluar dari Akun?'),
-        content: const Text(
-          'Apakah kamu yakin ingin keluar dari akun?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryBrown,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
-
-    if (result != true || !mounted) return;
-
-    await UserInfo().logout();
-
-    // Hapus nomor telepon lokal saat logout.
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(phoneKey);
-
-    if (!mounted) return;
-
-    Navigator.pop(context);
+    // Muat ulang nama dari penyimpanan lokal agar semua halaman ikut berubah.
+    await notifier.loadSession();
   }
 
   @override
   Widget build(BuildContext context) {
+    final notifier = widget.notifier;
+
     return Scaffold(
       backgroundColor: AppColors.surfaceBg,
-      appBar: AppBar(
-        title: const Text(
-          'Profil Saya',
-          style: TextStyle(
-            color: AppColors.primaryBrown,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: AppColors.surfaceWhite,
-        foregroundColor: AppColors.primaryBrown,
-        elevation: 0,
-      ),
-      body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryBrown),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: notifier,
+          builder: (context, _) {
+            final isLoggedIn = notifier.token != null;
+            final isMember = notifier.isMember;
+            final displayName = notifier.username ?? 'Tamu Kohi';
+            final activeTable = notifier.activeTable;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  buildProfileHeader(),
-                  const SizedBox(height: 22),
-                  buildShortcutCards(),
-                  const SizedBox(height: 24),
-                  buildSettingsMenu(),
+                  // 1. Top Bar / Header
+                  _buildTopBar(context, activeTable),
+                  const SizedBox(height: 16),
+
+                  // 2. User Profile Card Info
+                  _buildUserProfileHeader(
+                    context,
+                    displayName,
+                    isLoggedIn,
+                    activeTable,
+                    isMember,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 4. Three Shortcut Cards (Riwayat, Voucher, Metode Bayar)
+                  _buildShortcutCards(context),
+                  const SizedBox(height: 16),
+
+                  // 6. Settings & Support List
+                  _buildSettingsSection(context),
                   const SizedBox(height: 20),
-                  buildLogoutButton(),
-                  const SizedBox(height: 20),
+
+                  // 7. Logout Button
+                  _buildLogoutButton(context, notifier),
+                  const SizedBox(height: 16),
                 ],
               ),
-            ),
+            );
+          },
+        ),
+      ),
     );
   }
 
-  Widget buildProfileHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          const CircleAvatar(
-            radius: 45,
-            backgroundColor: AppColors.softCream,
-            child: Icon(
-              Icons.person,
-              size: 48,
-              color: AppColors.primaryBrown,
-            ),
-          ),
-          const SizedBox(height: 15),
-          Text(
-            username.isEmpty ? 'Pengguna' : username,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            email.isEmpty ? 'Email belum tersedia' : email,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textHint,
-            ),
-          ),
-          const SizedBox(height: 15),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 7,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.softCream,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              widget.member == 'true' ? 'Member Kohi' : 'Pelanggan',
-              style: const TextStyle(
-                color: AppColors.primaryBrown,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
+  Widget _buildTopBar(BuildContext context, dynamic activeTable) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: AppColors.circleButtonBg,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Text(
+                  'Kohi',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget buildShortcutCards() {
+  Widget _buildUserProfileHeader(
+    BuildContext context,
+    String username,
+    bool isLoggedIn,
+    dynamic activeTable,
+    bool isMember,
+  ) {
     return Row(
       children: [
-        Expanded(
-          child: shortcutItem(
-            Icons.receipt_long_outlined,
-            'Riwayat Pesanan',
-            'Lihat pesanan',
-            () => showInfo(
-              'Riwayat Pesanan',
-              'Riwayat pesanan kamu.',
-            ),
+        Container(
+          width: 65,
+          height: 65,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.imagePlaceholder,
           ),
+          child: const Icon(Icons.person, size: 35, color: AppColors.textHint),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: shortcutItem(
-            Icons.confirmation_number_outlined,
-            'Voucher Saya',
-            'Voucher tersedia',
-            () => showInfo(
-              'Voucher Saya',
-              'Daftar voucher yang kamu miliki.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    username,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  if (isLoggedIn && isMember)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.softCream,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Member',
+                        style: TextStyle(
+                          color: AppColors.primaryBrown,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                isLoggedIn
+                    ? (_email.isNotEmpty ? _email : _fallbackEmail(username))
+                    : 'Belum Login',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: activeTable != null ? Colors.green : Colors.orange,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    activeTable != null
+                        ? 'Terkoneksi Meja ${activeTable.tableNumber} • Dine-in'
+                        : 'Belum Terhubung Meja',
+                    style: TextStyle(
+                      color: activeTable != null
+                          ? Colors.green
+                          : Colors.orange[800],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (isLoggedIn)
+          InkWell(
+            onTap: _openDetail,
+            customBorder: const CircleBorder(),
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.circleButtonBg,
+              ),
+              child: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
             ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildShortcutCards(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _shortcutItem(
+            Icons.receipt_long,
+            'Riwayat Pesanan',
+            '14 Order',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OrderHistoryPages(notifier: widget.notifier),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _shortcutItem(
+            Icons.local_activity_outlined,
+            'Voucher Saya',
+            '3 Aktif',
+            hasBadge: true,
           ),
         ),
       ],
     );
   }
 
-  Widget shortcutItem(
+  Widget _shortcutItem(
     IconData icon,
     String title,
-    String subtitle,
-    VoidCallback onTap,
-  ) {
+    String subtitle, {
+    bool hasBadge = false,
+    VoidCallback? onTap,
+  }) {
+    final card = Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceWhite,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, size: 20, color: AppColors.primaryBrown),
+              if (hasBadge)
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: AppColors.accentOrange,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Text(
+                    '3',
+                    style: TextStyle(
+                      color: AppColors.surfaceWhite,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (onTap == null) return card;
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 18,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          children: [
-            CircleAvatar(
-              backgroundColor: AppColors.softCream,
-              child: Icon(icon, color: AppColors.primaryBrown),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textHint,
-              ),
-            ),
-          ],
-        ),
-      ),
+      borderRadius: BorderRadius.circular(16),
+      child: card,
     );
   }
 
-  Widget buildSettingsMenu() {
+  Widget _buildSettingsSection(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.surfaceWhite,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          settingItem(
-            Icons.person_outline,
-            'Detail Profil',
-            'Ubah nama, email, dan nomor telepon',
-            openProfileDetail,
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              'PENGATURAN & BANTUAN',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textHint,
+                letterSpacing: 0.5,
+              ),
+            ),
           ),
-          divider(),
-          settingItem(
+          _settingItem(
             Icons.location_on_outlined,
             'Alamat & Meja Tersimpan',
-            'Kelola alamat dan informasi meja',
-            () => showInfo(
-              'Alamat & Meja Tersimpan',
-              'Informasi alamat dan meja tersimpan.',
-            ),
+            'Kohi Senopati • Meja Favorit',
           ),
-          divider(),
-          settingItem(
-            Icons.receipt_outlined,
-            'Riwayat Transaksi & Struk Digital',
-            'Lihat transaksi dan bukti pembayaran',
-            () => showInfo(
-              'Riwayat Transaksi & Struk Digital',
-              'Daftar transaksi dan struk digital.',
-            ),
-          ),
-          divider(),
-          settingItem(
-            Icons.support_agent_outlined,
-            'Pusat Bantuan Barista & FAQ',
-            'Bantuan dan pertanyaan umum',
-            () => showInfo(
-              'Pusat Bantuan Barista & FAQ',
-              'Informasi bantuan barista dan FAQ.',
-            ),
-          ),
-          divider(),
-          settingItem(
-            Icons.security_outlined,
+          _settingItem(
+            Icons.lock_outline,
             'Keamanan Akun & Notifikasi',
-            'Kelola password dan notifikasi',
-            showSecurityMenu,
+            'Biometrik, PIN Transaksi & Promo',
+            showDivider: false,
           ),
         ],
       ),
     );
   }
 
-  Widget divider() {
-    return const Divider(
-      height: 1,
-      indent: 70,
-      endIndent: 16,
-      color: Color(0xFFECE8E2),
-    );
-  }
-
-  Widget settingItem(
+  Widget _settingItem(
     IconData icon,
     String title,
-    String subtitle,
-    VoidCallback onTap,
-  ) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 7,
-      ),
-      leading: CircleAvatar(
-        backgroundColor: AppColors.softCream,
-        child: Icon(icon, color: AppColors.primaryBrown),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-          color: AppColors.textPrimary,
+    String subtitle, {
+    bool showDivider = true,
+  }) {
+    return Column(
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: AppColors.textPrimary),
+            ),
+            title: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: AppColors.textHint,
+            ),
+            onTap: () {},
+          ),
         ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(
-          fontSize: 11,
-          color: AppColors.textHint,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.chevron_right,
-        color: AppColors.textHint,
-      ),
-      onTap: onTap,
+        if (showDivider)
+          const Divider(
+            height: 1,
+            color: AppColors.borderSubtle,
+            indent: 60,
+            endIndent: 16,
+          ),
+      ],
     );
   }
 
-  Widget buildLogoutButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: OutlinedButton.icon(
-        onPressed: confirmLogout,
-        icon: const Icon(Icons.logout),
-        label: const Text(
-          'Keluar dari Akun',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+  Widget _buildLogoutButton(BuildContext context, CoffeeNotifier notifier) {
+    return InkWell(
+      onTap: () {
+        UserInfo().logout();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LoginPages(
+              notifier: notifier,
+              username: '',
+              token: '',
+              userId: '',
+              member: '',
+            ),
           ),
+        );
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceWhite,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.red.shade200),
         ),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.red,
-          side: const BorderSide(color: Colors.redAccent),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.logout, size: 18, color: Colors.redAccent),
+            SizedBox(width: 8),
+            Text(
+              'Keluar dari Akun',
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
     );

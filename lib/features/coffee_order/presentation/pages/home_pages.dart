@@ -1,4 +1,3 @@
-
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
@@ -28,12 +27,11 @@ class HomePages extends StatefulWidget {
   });
 
   @override
-  _HomePagesState createState() => _HomePagesState();
+  State<HomePages> createState() => _HomePagesState();
 }
 
 class _HomePagesState extends State<HomePages> {
   int _selectedNavIndex = 0;
-
 
   @override
   void initState() {
@@ -136,8 +134,7 @@ class _HomePagesState extends State<HomePages> {
   Widget _buildGreetingSection(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
 
-    final tableName =
-        notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
+    final tableName = notifier.activeTable?.tableNumber ?? '';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -175,7 +172,9 @@ class _HomePagesState extends State<HomePages> {
                 : const Color(0xFFF0EAE1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: hasTable ? Colors.green.withValues(alpha: 0.3) : AppColors.borderSubtle,
+              color: hasTable
+                  ? Colors.green.withOpacity(0.3)
+                  : AppColors.borderSubtle,
             ),
           ),
           child: Row(
@@ -369,7 +368,7 @@ class _HomePagesState extends State<HomePages> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBrown.withValues(alpha: 0.3),
+            color: AppColors.primaryBrown.withOpacity(0.3),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -631,13 +630,19 @@ class _HomePagesState extends State<HomePages> {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           color: const Color(0xFFF0EAE1),
-                          child: const Icon(Icons.coffee, color: AppColors.textHint),
+                          child: const Icon(
+                            Icons.coffee,
+                            color: AppColors.textHint,
+                          ),
                         );
                       },
                     )
                   : Container(
                       color: const Color(0xFFF0EAE1),
-                      child: const Icon(Icons.coffee, color: AppColors.textHint),
+                      child: const Icon(
+                        Icons.coffee,
+                        color: AppColors.textHint,
+                      ),
                     ),
             ),
           ),
@@ -695,7 +700,11 @@ class _HomePagesState extends State<HomePages> {
         notifier.activeTable != null
             ? 'Pesanan akan diantar langsung oleh waiter ke Meja ${notifier.activeTable!.tableNumber}.'
             : 'Pesan dari meja via scan QR agar langsung diantar oleh waiter. Jika ada kendala, silakan hubungi waiter untuk bantuan.',
-        style: const TextStyle(fontSize: 12, color: AppColors.textHint, height: 1.4),
+        style: const TextStyle(
+          fontSize: 12,
+          color: AppColors.textHint,
+          height: 1.4,
+        ),
         textAlign: TextAlign.center,
       ),
     );
@@ -706,7 +715,9 @@ class _HomePagesState extends State<HomePages> {
   Widget _buildBottomNavBar(int currentIndex) {
     return Container(
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.borderSubtle, width: 0.8)),
+        border: Border(
+          top: BorderSide(color: AppColors.borderSubtle, width: 0.8),
+        ),
       ),
       child: BottomNavigationBar(
         backgroundColor: AppColors.surfaceWhite,
