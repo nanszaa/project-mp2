@@ -1,3 +1,4 @@
+
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
@@ -57,7 +58,9 @@ class _HomePagesState extends State<HomePages> {
     if (widget.notifier.token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Silakan login terlebih dahulu untuk scan QR meja.'),
+          content: Text(
+            'Silakan login terlebih dahulu untuk scan QR meja.',
+          ),
         ),
       );
       return;
@@ -66,7 +69,9 @@ class _HomePagesState extends State<HomePages> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ScannerPages(notifier: widget.notifier),
+        builder: (context) => ScannerPages(
+          notifier: widget.notifier,
+        ),
       ),
     );
   }
@@ -97,7 +102,6 @@ class _HomePagesState extends State<HomePages> {
                       _buildScanQrBanner(notifier),
                       const SizedBox(height: 20),
 
-                      // BAGIAN VOUCHER HOME
                       _buildVoucherSection(notifier),
                       const SizedBox(height: 24),
 
@@ -166,7 +170,9 @@ class _HomePagesState extends State<HomePages> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: hasTable ? const Color(0xFFE6F4EA) : const Color(0xFFF0EAE1),
+            color: hasTable
+                ? const Color(0xFFE6F4EA)
+                : const Color(0xFFF0EAE1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: hasTable ? Colors.green.withValues(alpha: 0.3) : AppColors.borderSubtle,
@@ -256,6 +262,8 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
+  // VOUCHER SECTION
+
   Widget _buildVoucherSection(CoffeeNotifier notifier) {
     final List<Voucher> voucherList = notifier.availableVouchers;
 
@@ -275,7 +283,10 @@ class _HomePagesState extends State<HomePages> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
               decoration: BoxDecoration(
                 color: const Color(0xFFF0EAE1),
                 borderRadius: BorderRadius.circular(20),
@@ -292,7 +303,6 @@ class _HomePagesState extends State<HomePages> {
           ],
         ),
         const SizedBox(height: 12),
-
         if (voucherList.isEmpty)
           Container(
             width: double.infinity,
@@ -424,9 +434,7 @@ class _HomePagesState extends State<HomePages> {
                       ),
                   ],
                 ),
-
                 const SizedBox(height: 10),
-
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -452,9 +460,7 @@ class _HomePagesState extends State<HomePages> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 5),
-
                 Text(
                   voucher.title,
                   maxLines: 1,
@@ -465,9 +471,7 @@ class _HomePagesState extends State<HomePages> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-
                 const SizedBox(height: 3),
-
                 Expanded(
                   child: Text(
                     voucher.description,
@@ -480,9 +484,7 @@ class _HomePagesState extends State<HomePages> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 Row(
                   children: [
                     const Icon(
@@ -493,7 +495,10 @@ class _HomePagesState extends State<HomePages> {
                     const SizedBox(width: 5),
                     const Text(
                       'Kode:',
-                      style: TextStyle(color: Color(0xFFE5DFD5), fontSize: 11),
+                      style: TextStyle(
+                        color: Color(0xFFE5DFD5),
+                        fontSize: 11,
+                      ),
                     ),
                     const SizedBox(width: 5),
                     Expanded(
@@ -519,9 +524,7 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  // =====================================================
   // MENU SECTION
-  // =====================================================
 
   Widget _buildMenuList(CoffeeNotifier notifier) {
     final allMenus = notifier.menuList;
@@ -567,7 +570,10 @@ class _HomePagesState extends State<HomePages> {
                 children: [
                   Text(
                     'Lihat Semua',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
                   ),
                   SizedBox(width: 4),
                   Icon(Icons.arrow_forward, size: 15),
@@ -577,7 +583,6 @@ class _HomePagesState extends State<HomePages> {
           ],
         ),
         const SizedBox(height: 12),
-
         previewMenus.isEmpty
             ? const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
@@ -613,7 +618,9 @@ class _HomePagesState extends State<HomePages> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(15),
+            ),
             child: SizedBox(
               height: 110,
               width: double.infinity,
@@ -667,7 +674,10 @@ class _HomePagesState extends State<HomePages> {
                   ),
                   Align(
                     alignment: Alignment.bottomRight,
-                    child: QtyControls(item: item, notifier: widget.notifier),
+                    child: QtyControls(
+                      item: item,
+                      notifier: widget.notifier,
+                    ),
                   ),
                 ],
               ),
@@ -691,9 +701,7 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  // =====================================================
   // BOTTOM NAVIGATION
-  // =====================================================
 
   Widget _buildBottomNavBar(int currentIndex) {
     return Container(
