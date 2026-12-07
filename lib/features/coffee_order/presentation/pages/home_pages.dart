@@ -1,4 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
+import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/profile_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/scanner_pages.dart';
@@ -32,7 +33,6 @@ class HomePages extends StatefulWidget {
 class _HomePagesState extends State<HomePages> {
   int _selectedNavIndex = 0;
 
-  // Palet Warna Konsisten Estetik
   static const Color primaryBrown = Color(0xFF6F4523);
   static const Color surfaceBg = Color(0xFFFAF9F6);
   static const Color surfaceWhite = Colors.white;
@@ -43,14 +43,17 @@ class _HomePagesState extends State<HomePages> {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       widget.notifier.loadSession(
         initialToken: widget.token,
         initialUserId: widget.userId,
         initialUsername: widget.username,
         initialMember: widget.member,
       );
+
       widget.notifier.loadMenu();
       widget.notifier.loadVouchers();
     });
@@ -65,6 +68,7 @@ class _HomePagesState extends State<HomePages> {
       );
       return;
     }
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -92,18 +96,25 @@ class _HomePagesState extends State<HomePages> {
                     children: [
                       _buildTopHeader(),
                       const SizedBox(height: 16),
+
                       _buildGreetingSection(notifier),
                       const SizedBox(height: 20),
+
                       _buildScanQrBanner(notifier),
-                      const SizedBox(height: 16),
-                      _buildMemberPromoCard(notifier),
+                      const SizedBox(height: 20),
+
+                      // BAGIAN VOUCHER HOME
+                      _buildVoucherSection(notifier),
                       const SizedBox(height: 24),
+
                       _buildMenuList(notifier),
                       const SizedBox(height: 24),
+
                       _buildWaiterAssistanceCard(notifier),
                     ],
                   ),
                 ),
+
                 FloatingCartBar(
                   notifier: notifier,
                   token: notifier.token,
@@ -126,6 +137,7 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildGreetingSection(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
+
     final tableName =
         notifier.activeTable?.tableNumber ?? notifier.activeTable?.id ?? '';
 
@@ -164,7 +176,6 @@ class _HomePagesState extends State<HomePages> {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: hasTable ? Colors.green.withOpacity(0.3) : borderLight,
-              width: 1,
             ),
           ),
           child: Row(
@@ -251,52 +262,264 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
-  Widget _buildMemberPromoCard(CoffeeNotifier notifier) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderLight, width: 1),
-      ),
-      child: Row(
-        children: [
+  // =====================================================
+  // VOUCHER SECTION HOME
+  // =====================================================
+
+  Widget _buildVoucherSection(CoffeeNotifier notifier) {
+    final List<Voucher> voucherList = notifier.availableVouchers;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Voucher Spesial',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                color: textDark,
+                letterSpacing: -0.3,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0EAE1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${voucherList.length} Voucher',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: primaryBrown,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        if (voucherList.isEmpty)
           Container(
-            padding: const EdgeInsets.all(10),
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFFF7F4F0),
-              borderRadius: BorderRadius.circular(12),
+              color: surfaceWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: borderLight),
             ),
-            child: const Icon(
-              Icons.local_offer_outlined,
-              color: primaryBrown,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  notifier.token != null
-                      ? 'Promo Khusus Member Aktif'
-                      : 'Info Promo Member',
-                  style: const TextStyle(
+                Icon(
+                  Icons.confirmation_number_outlined,
+                  size: 38,
+                  color: Colors.brown.shade300,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Belum Ada Voucher',
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     color: textDark,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 const Text(
-                  'Nikmati promo spesial member untuk setiap transaksi langsung maupun via aplikasi.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: textMuted,
-                    height: 1.35,
+                  'Voucher menarik akan muncul di sini.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: textMuted),
+                ),
+              ],
+            ),
+          )
+        else
+          SizedBox(
+            height: 190,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: voucherList.length,
+              itemBuilder: (context, index) {
+                return _buildVoucherCard(voucherList[index]);
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildVoucherCard(Voucher voucher) {
+    final String discount = voucher.value % 1 == 0
+        ? voucher.value.toStringAsFixed(0)
+        : voucher.value.toString();
+
+    return Container(
+      width: 285,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6F4523), Color(0xFF432916)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: primaryBrown.withOpacity(0.18),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -20,
+            top: -25,
+            child: Icon(
+              Icons.local_offer,
+              size: 120,
+              color: Colors.white.withOpacity(0.07),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.confirmation_number,
+                          color: Color(0xFFE7C99B),
+                          size: 17,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'KOHÍ SPECIAL VOUCHER',
+                          style: TextStyle(
+                            color: Color(0xFFE7C99B),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (voucher.memberOnly)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE7C99B),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'MEMBER',
+                          style: TextStyle(
+                            color: Color(0xFF432916),
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '$discount%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w900,
+                        height: 1,
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 3, left: 6),
+                      child: Text(
+                        'OFF',
+                        style: TextStyle(
+                          color: Color(0xFFE7C99B),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 5),
+
+                Text(
+                  voucher.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
                   ),
+                ),
+
+                const SizedBox(height: 3),
+
+                Expanded(
+                  child: Text(
+                    voucher.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFE5DFD5),
+                      fontSize: 11,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.confirmation_number_outlined,
+                      size: 14,
+                      color: Color(0xFFE7C99B),
+                    ),
+                    const SizedBox(width: 5),
+                    const Text(
+                      'Kode:',
+                      style: TextStyle(color: Color(0xFFE5DFD5), fontSize: 11),
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        voucher.code,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFE7C99B),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -305,6 +528,10 @@ class _HomePagesState extends State<HomePages> {
       ),
     );
   }
+
+  // =====================================================
+  // MENU SECTION
+  // =====================================================
 
   Widget _buildMenuList(CoffeeNotifier notifier) {
     final allMenus = notifier.menuList;
@@ -360,9 +587,10 @@ class _HomePagesState extends State<HomePages> {
           ],
         ),
         const SizedBox(height: 12),
+
         previewMenus.isEmpty
             ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.0),
+                padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'Belum ada menu tersedia.',
                   style: TextStyle(fontSize: 13, color: textMuted),
@@ -403,10 +631,12 @@ class _HomePagesState extends State<HomePages> {
                   ? Image.network(
                       item.imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        color: const Color(0xFFF0EAE1),
-                        child: const Icon(Icons.coffee, color: textMuted),
-                      ),
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: const Color(0xFFF0EAE1),
+                          child: const Icon(Icons.coffee, color: textMuted),
+                        );
+                      },
                     )
                   : Container(
                       color: const Color(0xFFF0EAE1),
@@ -416,7 +646,7 @@ class _HomePagesState extends State<HomePages> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(10.0),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -425,7 +655,7 @@ class _HomePagesState extends State<HomePages> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.name.toString(),
+                        item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -460,7 +690,7 @@ class _HomePagesState extends State<HomePages> {
 
   Widget _buildWaiterAssistanceCard(CoffeeNotifier notifier) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Text(
         notifier.activeTable != null
             ? 'Pesanan akan diantar langsung oleh waiter ke Meja ${notifier.activeTable!.tableNumber}.'
@@ -470,6 +700,10 @@ class _HomePagesState extends State<HomePages> {
       ),
     );
   }
+
+  // =====================================================
+  // BOTTOM NAVIGATION
+  // =====================================================
 
   Widget _buildBottomNavBar(int currentIndex) {
     return Container(
@@ -496,6 +730,7 @@ class _HomePagesState extends State<HomePages> {
             _onScanQrPressed();
             return;
           }
+
           if (index == 2) {
             Navigator.push(
               context,
@@ -511,6 +746,7 @@ class _HomePagesState extends State<HomePages> {
             );
             return;
           }
+
           setState(() {
             _selectedNavIndex = index;
           });
