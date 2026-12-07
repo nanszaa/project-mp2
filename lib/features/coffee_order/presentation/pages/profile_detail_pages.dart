@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:coffee_shop/features/coffee_order/application/helpers/user_info.dart';
 import 'package:coffee_shop/features/coffee_order/application/services/profile_service.dart';
 
@@ -143,7 +143,7 @@ class _ProfileDetailPagesState extends State<ProfileDetailPages> {
         title,
         style: const TextStyle(
           fontSize: 13,
-          color: Colors.grey,
+          color: AppColors.textSecondary,
         ),
       ),
       subtitle: Text(

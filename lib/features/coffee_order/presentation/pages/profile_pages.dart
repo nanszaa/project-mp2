@@ -1,4 +1,5 @@
 
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,12 +36,6 @@ class _ProfilePagesState extends State<ProfilePages> {
   bool isLoading = true;
 
   static const String phoneKey = 'profile_phone_number';
-
-  static const Color brown = Color(0xFF6F4523);
-  static const Color background = Color(0xFFFAF9F6);
-  static const Color lightBrown = Color(0xFFF0EAE1);
-  static const Color darkText = Color(0xFF1E1B18);
-  static const Color mutedText = Color(0xFF756E68);
 
   @override
   void initState() {
@@ -125,7 +120,7 @@ class _ProfilePagesState extends State<ProfilePages> {
         title: Text(
           title,
           style: const TextStyle(
-            color: brown,
+            color: AppColors.primaryBrown,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -138,7 +133,7 @@ class _ProfilePagesState extends State<ProfilePages> {
             onPressed: () => Navigator.pop(context),
             child: const Text(
               'Tutup',
-              style: TextStyle(color: brown),
+              style: TextStyle(color: AppColors.primaryBrown),
             ),
           ),
         ],
@@ -149,7 +144,7 @@ class _ProfilePagesState extends State<ProfilePages> {
   void showSecurityMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(22),
@@ -164,14 +159,14 @@ class _ProfilePagesState extends State<ProfilePages> {
               child: Text(
                 'Keamanan Akun & Notifikasi',
                 style: TextStyle(
-                  color: brown,
+                  color: AppColors.primaryBrown,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.lock_outline, color: brown),
+              leading: const Icon(Icons.lock_outline, color: AppColors.primaryBrown),
               title: const Text('Keamanan Akun'),
               subtitle: const Text('Kelola password akun'),
               trailing: const Icon(Icons.chevron_right),
@@ -183,7 +178,7 @@ class _ProfilePagesState extends State<ProfilePages> {
             ListTile(
               leading: const Icon(
                 Icons.notifications_none,
-                color: brown,
+                color: AppColors.primaryBrown,
               ),
               title: const Text('Notifikasi'),
               subtitle: const Text('Pengaturan pemberitahuan'),
@@ -217,7 +212,7 @@ class _ProfilePagesState extends State<ProfilePages> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: brown,
+              backgroundColor: AppColors.primaryBrown,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(context, true),
@@ -243,23 +238,23 @@ class _ProfilePagesState extends State<ProfilePages> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: AppColors.surfaceBg,
       appBar: AppBar(
         title: const Text(
           'Profil Saya',
           style: TextStyle(
-            color: brown,
+            color: AppColors.primaryBrown,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: brown,
+        backgroundColor: AppColors.surfaceWhite,
+        foregroundColor: AppColors.primaryBrown,
         elevation: 0,
       ),
       body: isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: brown),
+              child: CircularProgressIndicator(color: AppColors.primaryBrown),
             )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -292,11 +287,11 @@ class _ProfilePagesState extends State<ProfilePages> {
         children: [
           const CircleAvatar(
             radius: 45,
-            backgroundColor: lightBrown,
+            backgroundColor: AppColors.softCream,
             child: Icon(
               Icons.person,
               size: 48,
-              color: brown,
+              color: AppColors.primaryBrown,
             ),
           ),
           const SizedBox(height: 15),
@@ -305,7 +300,7 @@ class _ProfilePagesState extends State<ProfilePages> {
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: darkText,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 5),
@@ -313,7 +308,7 @@ class _ProfilePagesState extends State<ProfilePages> {
             email.isEmpty ? 'Email belum tersedia' : email,
             style: const TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: AppColors.textHint,
             ),
           ),
           const SizedBox(height: 15),
@@ -323,13 +318,13 @@ class _ProfilePagesState extends State<ProfilePages> {
               vertical: 7,
             ),
             decoration: BoxDecoration(
-              color: lightBrown,
+              color: AppColors.softCream,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               widget.member == 'true' ? 'Member Kohi' : 'Pelanggan',
               style: const TextStyle(
-                color: brown,
+                color: AppColors.primaryBrown,
                 fontWeight: FontWeight.w600,
                 fontSize: 12,
               ),
@@ -391,8 +386,8 @@ class _ProfilePagesState extends State<ProfilePages> {
         child: Column(
           children: [
             CircleAvatar(
-              backgroundColor: lightBrown,
-              child: Icon(icon, color: brown),
+              backgroundColor: AppColors.softCream,
+              child: Icon(icon, color: AppColors.primaryBrown),
             ),
             const SizedBox(height: 10),
             Text(
@@ -401,7 +396,7 @@ class _ProfilePagesState extends State<ProfilePages> {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: darkText,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
@@ -409,7 +404,7 @@ class _ProfilePagesState extends State<ProfilePages> {
               subtitle,
               style: const TextStyle(
                 fontSize: 11,
-                color: mutedText,
+                color: AppColors.textHint,
               ),
             ),
           ],
@@ -495,27 +490,27 @@ class _ProfilePagesState extends State<ProfilePages> {
         vertical: 7,
       ),
       leading: CircleAvatar(
-        backgroundColor: lightBrown,
-        child: Icon(icon, color: brown),
+        backgroundColor: AppColors.softCream,
+        child: Icon(icon, color: AppColors.primaryBrown),
       ),
       title: Text(
         title,
         style: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 13,
-          color: darkText,
+          color: AppColors.textPrimary,
         ),
       ),
       subtitle: Text(
         subtitle,
         style: const TextStyle(
           fontSize: 11,
-          color: mutedText,
+          color: AppColors.textHint,
         ),
       ),
       trailing: const Icon(
         Icons.chevron_right,
-        color: mutedText,
+        color: AppColors.textHint,
       ),
       onTap: onTap,
     );
