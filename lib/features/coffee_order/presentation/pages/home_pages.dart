@@ -270,8 +270,11 @@ class _HomePagesState extends State<HomePages> {
     );
   }
 
+<<<<<<< HEAD
   // VOUCHER SECTION
 
+=======
+>>>>>>> 6005b0c329e96af4a68d50fc6cfa357fc31fd36d
   Widget _buildVoucherSection(CoffeeNotifier notifier) {
     final List<Voucher> voucherList = notifier.availableVouchers;
 
@@ -600,7 +603,7 @@ class _HomePagesState extends State<HomePages> {
                 ),
               )
             : SizedBox(
-                height: 236,
+                height: 200,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: previewMenus.length,
