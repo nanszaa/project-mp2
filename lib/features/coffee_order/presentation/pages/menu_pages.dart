@@ -1,4 +1,4 @@
-
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/bottom_navbar.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/floating_cart_bar.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/kohi_logo.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +103,14 @@ class _MenuScreenState extends State<MenuScreen> {
           },
         ),
       ),
+      bottomNavigationBar: BottomNavbar(
+        currentIndex: 1,
+        notifier: widget.notifier,
+        token: widget.token,
+        userId: widget.userId,
+        username: widget.username,
+        member: widget.member,
+      ),
     );
   }
 
@@ -172,19 +180,12 @@ class _MenuScreenState extends State<MenuScreen> {
           });
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.accentOrange
-                : AppColors.surfaceBg,
+            color: isSelected ? AppColors.accentOrange : AppColors.surfaceBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected
-                  ? Colors.transparent
-                  : AppColors.borderSubtle,
+              color: isSelected ? Colors.transparent : AppColors.borderSubtle,
             ),
           ),
           child: Text(
@@ -210,9 +211,7 @@ class _MenuScreenState extends State<MenuScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40.0),
-          child: CircularProgressIndicator(
-            color: AppColors.accentOrange,
-          ),
+          child: CircularProgressIndicator(color: AppColors.accentOrange),
         ),
       );
     }
@@ -223,10 +222,7 @@ class _MenuScreenState extends State<MenuScreen> {
         child: Center(
           child: Text(
             'Belum ada menu di kategori ini.',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
         ),
       );
@@ -236,10 +232,7 @@ class _MenuScreenState extends State<MenuScreen> {
       mainAxisSize: MainAxisSize.min,
       children: filteredMenuItems.map((item) {
         return SizedBox(
-          child: MenuItem(
-            notifier: notifier,
-            item: item,
-          ),
+          child: MenuItem(notifier: notifier, item: item),
         );
       }).toList(),
     );

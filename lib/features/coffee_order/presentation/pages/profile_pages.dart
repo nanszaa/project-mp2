@@ -5,6 +5,7 @@ import 'package:coffee_shop/features/coffee_order/presentation/pages/login_pages
 import 'package:coffee_shop/features/coffee_order/presentation/pages/order_history_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
+import 'package:coffee_shop/features/coffee_order/presentation/widgets/bottom_navbar.dart';
 import 'package:flutter/material.dart';
 
 class ProfilePages extends StatefulWidget {
@@ -161,6 +162,14 @@ class _ProfilePagesState extends State<ProfilePages> {
             );
           },
         ),
+      ),
+      bottomNavigationBar: BottomNavbar(
+        currentIndex: 3,
+        notifier: notifier,
+        token: widget.token ?? notifier.token,
+        userId: widget.userId ?? notifier.userId,
+        username: widget.username ?? notifier.username,
+        member: widget.member ?? notifier.member,
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:coffee_shop/features/coffee_order/application/services/login_service.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/home_pages.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/pages/main_navigation.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/register_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/auth_background.dart';
@@ -58,7 +57,7 @@ class _LoginPagesState extends State<LoginPages> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => MainNavigation(
+            builder: (context) => HomePages(
               notifier: widget.notifier,
               token: widget.token,
               userId: widget.userId,
