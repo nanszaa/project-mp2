@@ -1,5 +1,4 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
-import 'package:coffee_shop/features/coffee_order/domain/entities/payment.dart';
 
 class Order {
   final String? id;

@@ -7,7 +7,6 @@ import 'package:coffee_shop/features/coffee_order/application/services/coffee_se
 import 'package:coffee_shop/features/coffee_order/application/services/table_number_service.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/order.dart';
-import 'package:coffee_shop/features/coffee_order/domain/entities/payment.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/table_number.dart';
 import 'package:coffee_shop/features/coffee_order/application/services/register_service.dart';
 
@@ -29,7 +28,6 @@ class CoffeeNotifier extends ChangeNotifier {
 
   TableNumber? activeTable;
   Order? currentOrder;
-  Payment? currentPayment;
   Voucher? selectedVoucher;
 
   final List<String> paymentMethods = const [

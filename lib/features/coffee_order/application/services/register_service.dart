@@ -7,13 +7,15 @@ class RegisterService {
     required String email,
     required String password,
     required String phone,
+    bool member = false,
   }) async {
     try {
       final data = {
         "name": name,
         "email": email,
         "password": password,
-        "phone": phone,
+        "phone_number": phone,
+        "is_member": member,
       };
 
       // Coba pastikan endpoint-nya sesuai (misal: 'register' atau 'auth/register')
