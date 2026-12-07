@@ -1,7 +1,6 @@
 import 'package:coffee_shop/features/coffee_order/domain/entities/coffee_item.dart';
 import 'package:coffee_shop/features/coffee_order/domain/entities/voucher.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/menu_pages.dart';
-import 'package:coffee_shop/features/coffee_order/presentation/pages/profile_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/pages/scanner_pages.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/providers/coffee_notifier.dart';
 import 'package:coffee_shop/features/coffee_order/presentation/widgets/app_theme.dart';
@@ -32,8 +31,6 @@ class HomePages extends StatefulWidget {
 }
 
 class _HomePagesState extends State<HomePages> {
-  int _selectedNavIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -123,7 +120,6 @@ class _HomePagesState extends State<HomePages> {
           },
         ),
       ),
-      bottomNavigationBar: _buildBottomNavBar(_selectedNavIndex),
     );
   }
 
@@ -708,77 +704,6 @@ class _HomePagesState extends State<HomePages> {
           height: 1.4,
         ),
         textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  // BOTTOM NAVIGATION
-
-  Widget _buildBottomNavBar(int currentIndex) {
-    return Container(
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.borderSubtle, width: 0.8),
-        ),
-      ),
-      child: BottomNavigationBar(
-        backgroundColor: AppColors.surfaceWhite,
-        currentIndex: currentIndex,
-        selectedItemColor: AppColors.primaryBrown,
-        unselectedItemColor: AppColors.textHint,
-        selectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 11.5,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 11,
-        ),
-        elevation: 0,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          if (index == 1) {
-            _onScanQrPressed();
-            return;
-          }
-
-          if (index == 2) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ProfilePages(
-                  notifier: widget.notifier,
-                  token: widget.token,
-                  userId: widget.userId,
-                  username: widget.username,
-                  member: widget.member,
-                ),
-              ),
-            );
-            return;
-          }
-
-          setState(() {
-            _selectedNavIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.qr_code_scanner_outlined),
-            activeIcon: Icon(Icons.qr_code_scanner),
-            label: 'Scan QR',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
       ),
     );
   }
