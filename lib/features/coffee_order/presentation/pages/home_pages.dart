@@ -121,8 +121,8 @@ class _HomePagesState extends State<HomePages> {
   }
 
   Widget _buildTopHeader() {
-  return const KohiLogo(size: 26, showSubtitle: true);
-}
+    return const KohiLogo(size: 26, showSubtitle: true);
+  }
 
   Widget _buildGreetingSection(CoffeeNotifier notifier) {
     final bool hasTable = notifier.activeTable != null;
